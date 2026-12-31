@@ -1,54 +1,51 @@
 <% content_for(:title, 'Manage team members') %>
 <% if policy(@current_team_membership).create? %>
-  <h1>Manage users for <%= @team.name %></h1>
-  <p class="border-bottom-1px border-primary-light padding-bottom-2">Add new users and manage access and permissions from the Actions column.</p>
-  <%= button_to "Add user",
-    new_team_user_path(@team.id),
-    method: :get,
-    class: 'usa-button usa-button--outline'
-  %>
+  <h1 class="portal-title">Manage users for <%= @team.name %></h1>
+  <p class="portal-lead">Add new users and manage access and permissions from the Actions column.</p>
+  <div class="portal-actions">
+    <%= button_to 'Add user', new_team_user_path(@team.id), method: :get, class: 'usa-button usa-button--secondary' %>
+  </div>
 <% else %>
-  <h1>Users for <%= @team.name %></h1>
-  <p>View team members from this screen.</p>
+  <h1 class="portal-title">Users for <%= @team.name %></h1>
+  <p class="portal-lead">View team members from this screen.</p>
 <% end %>
 
-<table class="usa-table">
-  <thead>
-    <tr>
-      <th scope="col">Email</th>
-      <th scope="col">Last Login</th>
-      <th scope="col">Role</th>
-      <% if show_actions? %>
-        <th scope="col">Actions</th>
-      <% end %>
-    </tr>
-  </thead>
-  <tbody>
-    <% @team_memberships.each do |membership| %>
+<div class="portal-table-wrap">
+  <table class="usa-table">
+    <caption class="usa-sr-only">Members of <%= @team.name %></caption>
+    <thead>
       <tr>
-        <td><%= membership.user.email %></td>
-        <td><%= membership.user.last_sign_in_at || "Never" %></td>
-        <td><%= membership.role&.friendly_name %></td>
+        <th scope="col">Email</th>
+        <th scope="col">Last Login</th>
+        <th scope="col">Role</th>
         <% if show_actions? %>
-          <td>
-            <% if policy(membership).edit? %>
-              <%= link_to 'Edit',
-                          edit_team_user_path(@team, membership.user),
-                          class: 'usa-button--unstyled usa-link margin-right-1' %>
-            <% end %>
-            <% if policy(membership).remove_confirm? %>
-              <%= link_to 'Remove', team_remove_confirm_path(@team.id, membership.user.id),
-                          form_class: 'display-inline',
-                          method: :get,
-                          class: 'usa-button--unstyled usa-link margin-right-1' %>
-            <% end %>
-          </td>
+          <th scope="col">Actions</th>
         <% end %>
       </tr>
-    <% end %>
-  </tbody>
-</table>
-<div class="margin-bottom-2">
-<%= link_to "View my Teams", teams_path, class: 'usa-button usa-button--primary' %>
+    </thead>
+    <tbody>
+      <% @team_memberships.each do |membership| %>
+        <tr>
+          <td><%= membership.user.email %></td>
+          <td><%= membership.user.last_sign_in_at || 'Never' %></td>
+          <td><%= membership.role&.friendly_name %></td>
+          <% if show_actions? %>
+            <td class="usa-table__actions">
+              <% if policy(membership).edit? %>
+                <%= link_to 'Edit', edit_team_user_path(@team, membership.user), class: 'link', aria: { label: "Edit #{membership.user.email}" } %>
+              <% end %>
+              <% if policy(membership).remove_confirm? %>
+                <%= link_to 'Remove', team_remove_confirm_path(@team.id, membership.user.id), class: 'link', aria: { label: "Remove #{membership.user.email}" } %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
 </div>
-<%= link_to "Cancel", team_path(@team), class: 'usa-button usa-button--unstyled float-none' %>
+
+<div class="portal-actions">
+  <%= link_to 'View my Teams', teams_path, class: 'usa-button' %>
+  <%= link_to 'Cancel', team_path(@team), class: 'usa-button usa-button--tertiary' %>
+</div>

@@ -1,11 +1,9 @@
-<div class="<%= 'grid-container padding-y-8' unless user_signed_in? %>">
-  <%= page_heading 'No account exists' %>
+<%= page_heading 'No account exists' %>
 
+<div class="portal-prose">
   <p>We were unable to find an account matching your email address in the <%= Rails.application.config.app_name %>.</p>
 
-  <p>If you would like to request access, please fill out <a class="usa-link usa-link--external" href="https://login.gov/partners/business-inquiries/">this form
-  </a> to get in touch with our team.</p>
+  <p>If you would like to request access, please fill out <a class="link" target="_blank" rel="noopener" href="https://login.gov/partners/business-inquiries/">this form</a> to get in touch with our team.</p>
 
-
-  <p>Contact us at <a class="usa-link usa-link--external" href="mailto:partners@login.gov">partners@login.gov</a> for help.</p>
+  <p>Contact us at <a class="link" href="mailto:partners@login.gov">partners@login.gov</a> for help.</p>
 </div>

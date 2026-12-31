@@ -1,46 +1,45 @@
-<fieldset class="usa-fieldset">
-  <%= form_with url: team_users_path(@team, wizard: @show_wizard.presence), method: :post, local: true, html: { autocomplete: 'off' } do %>
-    <div id="user-rows">
-      <div class="user-row grid-row grid-gap margin-bottom-2" data-row-index="0">
-        <div class="grid-col-5">
-          <%= label_tag 'users_0_email', class: 'usa-label' do %>
-            Email <abbr class="text-secondary-dark text-no-underline" title="required">*</abbr>
-          <% end %>
-          <%= email_field_tag 'users[][email]', nil, id: 'users_0_email', class: 'usa-input', 'aria-invalid': false %>
-          <p class="usa-error-message display-none" role="alert"></p>
-        </div>
-        <div class="grid-col-5">
-          <%= label_tag 'users_0_role_name', class: 'usa-label' do %>
-            Access level <abbr class="text-secondary-dark text-no-underline" title="required">*</abbr>
-          <% end %>
-          <%= select_tag 'users[][role_name]',
-              options_for_select([['Select role', '']] + roles_for_options),
-              id: 'users_0_role_name', class: 'usa-select' %>
-          <p class="usa-error-message display-none" role="alert"></p>
-        </div>
-        <div class="grid-col-2 display-flex flex-align-end">
-          <button type="button" class="usa-button usa-button--secondary remove-row" disabled>
-            <svg class="usa-icon" aria-hidden="true" focusable="false" role="img">
-              <use href="<%= asset_path 'sprite.svg#remove_circle' %>"></use>
-            </svg>
-            Remove
-          </button>
-        </div>
+<%# Rows are cloned by add_team_users_form.js. The submit button is always enabled: the form is
+    validated on submit and the first invalid field receives focus. %>
+<%= form_with url: team_users_path(@team, wizard: @show_wizard.presence), method: :post, local: true, html: { autocomplete: 'off', novalidate: true } do %>
+  <p class="portal-required-legend"><%= t('nds.form.required_legend') %></p>
+  <div id="user-rows">
+    <div class="user-row portal-row" data-row-index="0">
+      <div class="portal-field usa-form-group">
+        <%= label_tag 'users_0_email', class: 'usa-label' do %>
+          Email <abbr class="portal-required" title="required">*</abbr>
+        <% end %>
+        <%= email_field_tag 'users[][email]', nil, id: 'users_0_email', class: 'usa-input', 'aria-required': true, 'aria-describedby': 'users_0_email_error' %>
+        <p class="usa-error-message display-none" id="users_0_email_error" role="alert"></p>
+      </div>
+      <div class="portal-field usa-form-group">
+        <%= label_tag 'users_0_role_name', class: 'usa-label' do %>
+          Access level <abbr class="portal-required" title="required">*</abbr>
+        <% end %>
+        <%= select_tag 'users[][role_name]',
+            options_for_select([['Select role', '']] + roles_for_options),
+            id: 'users_0_role_name', class: 'usa-select', 'aria-required': true, 'aria-describedby': 'users_0_role_name_error' %>
+        <p class="usa-error-message display-none" id="users_0_role_name_error" role="alert"></p>
+      </div>
+      <div class="portal-row__action">
+        <button type="button" class="usa-button usa-button--secondary usa-button--md remove-row">
+          <%= render NDS::IconComponent.new(icon: :minus, size: 20) %>
+          <span>Remove<span class="usa-sr-only"> user</span></span>
+        </button>
       </div>
     </div>
+  </div>
 
-    <button type="button" class="usa-button usa-button--unstyled" id="add-user-row">
-      <svg class="usa-icon" aria-hidden="true" focusable="false" role="img">
-        <use href="<%= asset_path 'sprite.svg#add_circle' %>"></use>
-      </svg>
-      Add another user
+  <div class="portal-actions">
+    <button type="button" class="usa-button usa-button--tertiary usa-button--md" id="add-user-row">
+      <%= render NDS::IconComponent.new(icon: :plus, size: 20) %>
+      <span>Add another user</span>
     </button>
+  </div>
 
-    <div class="margin-top-4">
-      <%= submit_tag 'Add to team', class: 'usa-button' %>
-      <%= link_to 'Cancel', team_users_path(@team), class: 'usa-button usa-button--unstyled margin-left-2' %>
-    </div>
-  <% end %>
-</fieldset>
+  <div class="portal-actions portal-actions--divided">
+    <%= submit_tag 'Add to team', class: 'usa-button' %>
+    <%= link_to 'Cancel', team_users_path(@team), class: 'usa-button usa-button--tertiary' %>
+  </div>
+<% end %>
 
 <%= javascript_include_tag 'add_team_users_form' %>

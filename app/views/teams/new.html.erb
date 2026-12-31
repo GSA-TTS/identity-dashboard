@@ -4,20 +4,18 @@
         steps: @steps,
         current_step_index: 0,
         localization_base: 'teams.wizard_steps',
-      }
-  %>
+      } %>
 <% end %>
 <%= page_heading 'New team' %>
-<p class="usa-intro">Create a new team and start creating configurations.</p>
-<div class="border-top border-primary-light margin-top-2"></div>
+<p class="portal-lead">Create a new team and start creating configurations.</p>
+
 <%= simple_form_for(@team,
-    html: { autocomplete: 'off', class: 'usa-form usa-form--large' },
+    html: { autocomplete: 'off', class: 'portal-form usa-form' },
     url: teams_path) do |form| %>
-  <%= form.error_notification %>
+  <%= render 'shared/form_errors', form: form %>
   <%= render 'form', form: form, agency_required: true, extra_message: nil %>
-  <%= form.button :submit, 'Create team', :class => "usa-button" %>
-  <div>
-    <%= link_to t('forms.buttons.cancel'), teams_path, 
-        class: 'usa-button usa-button--unstyled' %>
+  <div class="portal-actions">
+    <%= form.button :submit, 'Create team', class: 'usa-button' %>
+    <%= link_to t('forms.buttons.cancel'), teams_path, class: 'usa-button usa-button--tertiary' %>
   </div>
 <% end %>

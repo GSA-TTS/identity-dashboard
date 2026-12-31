@@ -1,5 +1,3 @@
-<p style="color: green"><%= notice %></p>
-
 <%= page_heading 'Auth tokens status' %>
 
 <% if @auth_token&.created_at.present? %>
@@ -8,4 +6,6 @@
   <p><strong>No tokens created</strong></p>
 <% end %>
 
-<%= link_to "Reset auth token", new_auth_token_path, class: 'usa-button usa-button--outline' %>
+<div class="portal-actions">
+  <%= link_to 'Reset auth token', new_auth_token_path, class: 'usa-button usa-button--secondary' %>
+</div>

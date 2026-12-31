@@ -1,21 +1,19 @@
 <%= page_heading 'All security events' %>
 
-  <section aria-label="Search component">
-    <%= form_with url: security_events_search_path,
-              method: :post,
-              class: "usa-search",
-              role: "search" do |form| %>
-      <%= form.label :email, 'Search by email address', class: 'usa-sr-only', for: 'search-field' %>
-      <%= form.text_field :email,
-                          type: 'search',
-                          id: 'search-field',
-                          class: 'usa-input',
-                          value: @user&.email %>
-      <button class="usa-button" type="submit">
-          <span class="usa-search__submit-text">Search by email address</span>
-      </button>
-    <% end %>
-  </section>
+<section aria-label="Search security events" class="portal-section">
+  <%= form_with url: security_events_search_path, method: :post, class: 'portal-search', role: 'search' do |form| %>
+    <div class="portal-field usa-form-group">
+      <%= form.label :email, 'Search by email address', class: 'usa-label', for: 'search-field' %>
+      <div class="portal-search__row">
+        <%= form.text_field :email, type: 'search', id: 'search-field', class: 'usa-input', value: @user&.email %>
+        <button class="usa-button usa-button--md" type="submit">
+          <%= render NDS::IconComponent.new(icon: :search, size: 20) %>
+          <span>Search<span class="usa-sr-only"> by email address</span></span>
+        </button>
+      </div>
+    </div>
+  <% end %>
+</section>
 
 <%= render partial: 'table',
            locals: {
@@ -23,4 +21,4 @@
              show_user: true,
              next_page: @next_page,
              prev_page: @prev_page,
-          } %>
+           } %>

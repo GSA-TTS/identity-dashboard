@@ -1,6 +1,4 @@
-<fieldset class="usa-fieldset">
-  <%= form.input :email,
-       input_html: { class: 'usa-input', aria: { invalid: false } },
-       required: true,
-       disabled: action_name == 'edit' %>
+<fieldset class="portal-fieldset">
+  <legend class="usa-sr-only">User details</legend>
+  <%= form.input :email, required: true, readonly: action_name == 'edit' %>
 </fieldset>

@@ -1,6 +1,11 @@
 <% content_for(:title, 'Banners') %>
+<h1 class="portal-title">Banner messages</h1>
+<p class="portal-lead">Messages shown at the top of every page while they are active.</p>
+
 <% if policy(@banners).manage_banners? %>
-  <%= link_to "Create a new message", new_banner_path, class: 'usa-button' %>
+  <div class="portal-actions">
+    <%= link_to 'Create a new message', new_banner_path, class: 'usa-button' %>
+  </div>
 <% end %>
 <div id="banners">
   <% if @banners.any? %>
@@ -8,10 +13,10 @@
       <% if banners.any? %>
         <%= render partial: 'table', locals: { timing: timing.to_s, banners: banners } %>
       <% else %>
-        <h2 class="font-heading-xl">No <%= timing %> messages found</h2>
+        <h2 class="portal-heading">No <%= timing %> messages found</h2>
       <% end %>
     <% end %>
   <% else %>
-    <h2 class="font-heading-xl">No messages found</h2>
+    <h2 class="portal-heading">No messages found</h2>
   <% end %>
 </div>

@@ -1,6 +1,6 @@
 <%= page_heading "Security event: #{friendly_name(@security_event)}" %>
 
-<dl class="bold-definition spaced-definition padding-bottom-2">
+<dl class="portal-dl">
   <dt>User</dt>
   <dd><%= @security_event.user.email %></dd>
 
@@ -18,8 +18,8 @@
 </dl>
 
 
-<h2>Event Payload</h2>
+<h2 class="portal-heading">Event payload</h2>
 
 <% if @security_event.raw_event %>
-  <pre><code><%= JSON.pretty_generate(JSON.parse(@security_event.raw_event)) %></code></pre>
+  <pre class="portal-pre" tabindex="0"><code><%= JSON.pretty_generate(JSON.parse(@security_event.raw_event)) %></code></pre>
 <% end %>

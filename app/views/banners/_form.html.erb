@@ -1,43 +1,17 @@
-<%= simple_form_for(banner) do |form| %>
-  <% if banner.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(banner.errors.count, "error") %> prohibited this banner from being saved:</h2>
+<%= simple_form_for(banner, html: { class: 'portal-form usa-form' }) do |form| %>
+  <%= render 'shared/form_errors', form: form, message: "#{pluralize(banner.errors.count, 'error')} prohibited this banner from being saved:" %>
 
-      <ul>
-        <% banner.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+  <fieldset class="portal-fieldset portal-stack">
+    <legend class="usa-sr-only">Banner message</legend>
+    <%= form.input :message, label: 'Message', required: true, hint: t('banner_form.message_hint') %>
 
-  <fieldset class="usa-fieldset margin-bottom-2">
-    <%= 
-      form.input :message, 
-        input_html: { class: 'usa-input' },
-        label_html: { class: 'usa-input-required'},
-        label: 'Message',
-        hint: t('banner_form.message_hint')
-    %>
-
-    <%# Since this is an logingov_admin-only UI, opting for html5 date inputs instead of the design system's date inputs %>
-
-    <%=
-      form.input :start_date, 
-        as: :date,
-        html5: true,
-        label_html: { class: 'usa-label' },
-        input_html: { class: 'usa-select' }
-
-    %>
-    <%=
-      form.input :end_date, 
-        as: :date,
-        html5: true,
-        label_html: { class: 'usa-label' },
-        input_html: { class: 'usa-select' }
-    %>
-
+    <%# Since this is a logingov_admin-only UI, opting for html5 date inputs instead of the design system's date inputs %>
+    <%= form.input :start_date, as: :date, html5: true, label: 'Start date', input_html: { class: 'usa-input' } %>
+    <%= form.input :end_date, as: :date, html5: true, label: 'End date', input_html: { class: 'usa-input' } %>
   </fieldset>
-  <%= form.button :submit, 'Save', :class => "usa-button" %>
+
+  <div class="portal-actions">
+    <%= form.button :submit, 'Save', class: 'usa-button' %>
+    <%= link_to 'Cancel and return to banners', banners_path, class: 'usa-button usa-button--tertiary' %>
+  </div>
 <% end %>

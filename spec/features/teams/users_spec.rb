@@ -138,16 +138,21 @@ describe 'users' do
       expect(membership.role_name).to eq('partner_developer')
     end
 
-    scenario 'submit button is disabled until a role is selected', js: true do
+    scenario 'submit button is never disabled and the form validates on submit', js: true do
       login_as partner_admin_team_member
       visit new_team_user_path(Team.find(team_member.teams.first.id))
 
       submit_button = find('input[type="submit"][value="Add to team"]')
-      expect(submit_button).to be_disabled
+      expect(submit_button).to_not be_disabled
+
+      click_on 'Add to team'
+      expect(page).to have_content('Email is required')
+      expect(page).to have_content('Access level is required')
+      expect(page).to have_current_path(new_team_user_path(team_member.teams.first), ignore_query: true)
+      expect(page.active_element[:id]).to eq('users_0_email')
 
       fill_in 'Email', with: 'newuser@gsa.gov'
       select 'Sandbox Team Dev', from: 'users_0_role_name'
-      expect(submit_button).to_not be_disabled
 
       click_on 'Add to team'
       expect(page).to have_content(I18n.t('teams.users.create.success', email: 'newuser@gsa.gov'))
@@ -675,7 +680,7 @@ describe 'users' do
       it 'does show all roles except for login.gov staff and reports roles on sandbox' do
         allow(IdentityConfig.store).to receive(:prod_like_env).and_return(false)
         visit edit_team_user_path(team, team_member)
-        input_item_strings = find_all(:xpath, '//li[.//input]').map(&:text)
+        input_item_strings = find_all(:xpath, '//div[@class="radio"][.//input]').map(&:text)
         expected_roles = (Role.all - [Role::LOGINGOV_ADMIN, Role::LOGINGOV_READONLY,
                                       Role.find_by(name: 'partner_reports_readonly')])
         expect(input_item_strings.count).to eq(expected_roles.count)
@@ -689,7 +694,7 @@ describe 'users' do
       it 'does show all roles except for login.gov staff and partner_admin roles on prod' do
         allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
         visit edit_team_user_path(team, team_member)
-        input_item_strings = find_all(:xpath, '//li[.//input]').map(&:text)
+        input_item_strings = find_all(:xpath, '//div[@class="radio"][.//input]').map(&:text)
         expected_roles = (Role.all - [Role::LOGINGOV_ADMIN, Role::LOGINGOV_READONLY])
         expected_roles.delete(Role.find_by(name: 'partner_admin'))
         expect(input_item_strings.count).to eq(expected_roles.count)

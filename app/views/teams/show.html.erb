@@ -5,57 +5,59 @@
         steps: @steps,
         current_step_index: 2,
         localization_base: 'teams.wizard_steps',
-      }
-  %>
+      } %>
 <% end %>
 
-<h1 class="usa-display">Team details for "<%= @team.name %>" </h1>
-<p class="border-bottom-1px border-primary-light padding-bottom-2">Update information, view history, and more</p>
+<h1 class="portal-title">Team details for "<%= @team.name %>"</h1>
+<p class="portal-lead">Update information, view history, and more</p>
 
 <% if current_user.logingov_staff? %>
   <%= render 'uuid_with_copy' %>
 <% end %>
 
-<h2>Agency:</h2>
-<p class="font-mono-xs margin-top-0"><%= @team&.agency&.name %></p>
+<dl class="portal-dl">
+  <dt>Agency</dt>
+  <dd><%= @team&.agency&.name %></dd>
 
-<h2>Description:</h2>
-<p class="font-mono-xs margin-top-0"><%= @team.description %></p>
+  <dt>Description</dt>
+  <dd><%= @team.description %></dd>
+</dl>
 
-<h2>Users: (<%= @team.users.count %>)</h2>
-<ul class="font-mono-xs margin-top-0 margin-bottom-1 usa-list usa-list--unstyled">
-  <% @team.users.each do |u| %>
-    <li><%= u.email %></li>
+<section class="portal-section" aria-labelledby="team-users-heading">
+  <h2 id="team-users-heading">Users (<%= @team.users.count %>)</h2>
+  <ul class="usa-list usa-list--unstyled portal-mono">
+    <% @team.users.each do |u| %>
+      <li><%= u.email %></li>
+    <% end %>
+  </ul>
+  <% if policy(@team).manage_users? %>
+    <div class="portal-actions">
+      <%= link_to 'Manage users', team_users_path(@team), class: 'usa-button usa-button--secondary usa-button--md' %>
+    </div>
   <% end %>
-</ul>
+</section>
 
-<% if policy(@team).manage_users? %>
-  <%= link_to(
-    "Manage users",
-    team_users_path(@team),
-    class: 'margin-y-1 usa-button usa-button--outline',
-  ) %>
-<% end %>
+<section class="portal-section" aria-labelledby="team-configs-heading">
+  <h2 id="team-configs-heading">Configurations (<%= @team.service_providers.count %>)</h2>
+  <ul class="usa-list usa-list--unstyled">
+    <% @team.service_providers.each do |app| %>
+      <li>
+        <% if policy(app).show? %>
+          <%= link_to app.friendly_name, service_provider_path(app), class: 'link' %>
+        <% else %>
+          <%= app.friendly_name %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>
 
-<h2>Configurations: (<%= @team.service_providers.count %>)</h2>
-<ul class="font-mono-xs margin-top-0 usa-list usa-list--unstyled">
-  <% @team.service_providers.each do |app| %>
-    <li>
-      <% if policy(app).show? %>
-        <%= link_to app.friendly_name,
-          service_provider_path(app),
-          { class: 'usa-link' } %>
-      <% else %>
-        <%= app.friendly_name %>
-      <% end %>
-    </li>
+<div class="portal-actions portal-actions--divided">
+  <% if policy(@team).edit? %>
+    <%= link_to 'Edit team', edit_team_path, class: 'usa-button' %>
   <% end %>
-</ul>
-
-<% if policy(@team).edit? %>
-  <%= link_to "Edit team", edit_team_path, class: 'usa-button margin-top-4' %>
-<% end %>
-<%= link_to "View my teams", teams_path, class: 'usa-button usa-button--outline' %>
+  <%= link_to 'View my teams', teams_path, class: 'usa-button usa-button--secondary' %>
+</div>
 
 <% if policy(PaperTrail::Version).can_view_papertrail? %>
   <%= render 'components/version_history', versions: @audit_events %>

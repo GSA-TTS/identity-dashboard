@@ -1,35 +1,37 @@
 <%= page_heading 'Configuration extraction tool' %>
 
-<%= simple_form_for(@extract) do |form| %>
-  <%= form.error_notification %>
+<%= simple_form_for(@extract, html: { class: 'portal-form usa-form' }) do |form| %>
+  <%= render 'shared/form_errors', form: form %>
+  <p class="portal-required-legend"><%= t('nds.form.required_legend') %></p>
+
   <%= form.input :ticket,
-                  class: 'usa-input',
-                  label_html: { class: 'usa-input-required' },
-                  label: 'Ticket number',
-                  required: true,
-                  hint: t('extracts.ticket_description') %>
-  <fieldset class="usa-form-group usa-fieldset">
-    <label class="usa-label optional" id="criteria-input-label">Issuers file</label>
-    <p class="usa-hint"><%= t('extracts.file_description') %></p>
+                 label: 'Ticket number',
+                 required: true,
+                 hint: t('extracts.ticket_description') %>
+
+  <div class="portal-field usa-form-group <%= 'usa-form-group--error' if @extract.errors[:criteria_file].present? %>">
+    <label class="usa-label" for="criteria-input-file">Issuers file <span class="portal-optional">(optional)</span></label>
+    <p class="usa-hint" id="criteria-input-hint"><%= t('extracts.file_description') %></p>
     <%= form.file_field :criteria_file,
-                        class: "usa-file-input",
-                        id: "criteria-input-file",
-                        aria: { describedby: "criteria-input-label"},
-                        accept: "text/plain" %>
+                        class: 'usa-file-input',
+                        id: 'criteria-input-file',
+                        aria: { describedby: 'criteria-input-hint' },
+                        accept: 'text/plain' %>
     <% if @extract.errors[:criteria_file].present? %>
-      <span class="usa-error-message js-bundle-input-error-message">
-        Criteria file <%= @extract.errors[:criteria_file].to_sentence.presence %>
-      </span>
+      <p class="usa-error-message">
+        <%= render NDS::IconComponent.new(icon: :error, size: 20) %>
+        <span>Criteria file <%= @extract.errors[:criteria_file].to_sentence.presence %></span>
+      </p>
     <% end %>
-  </fieldset>
+  </div>
+
   <%= form.input :criteria_list,
                  as: :usa_textarea,
-                 class: 'block col-12 usa-textarea',
-                 label_html: { class: 'usa-label' },
                  label: 'List of issuers',
+                 required: false,
                  hint: t('extracts.list_description') %>
 
-  <div class="margin-top-2">
-    <%= form.submit 'Extract configs', :class => "usa-button" %>
+  <div class="portal-actions">
+    <%= form.submit 'Extract configs', class: 'usa-button' %>
   </div>
 <% end %>

@@ -1,24 +1,20 @@
-<%= form_with(url: auth_tokens_url) do |form| %>
-
+<%= form_with(url: auth_tokens_url, class: 'portal-form') do |form| %>
   <% if auth_token.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(auth_token.errors.count, "error") %> prohibited this auth_token from being saved:</h2>
-
-      <ul>
+    <%= render NDS::AlertComponent.new(type: :error, title: "#{pluralize(auth_token.errors.count, 'error')} prohibited this auth_token from being saved:", text_tag: :div, id: 'form-error-summary', tabindex: -1, data: { focus_on_load: '' }) do %>
+      <ul class="usa-list">
         <% auth_token.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
       </ul>
-    </div>
+    <% end %>
   <% end %>
 
-  <div>
-    <% if @auth_token.created_at.present? %>
-      <p>WARNING: this will invalidate your current token</p>
-    <% end %>
-  </div>
+  <% if @auth_token.created_at.present? %>
+    <%= render NDS::AlertComponent.new(type: :warning).with_content('WARNING: this will invalidate your current token') %>
+  <% end %>
 
-  <div>
+  <div class="portal-actions">
     <%= form.submit 'Create new token', class: 'usa-button' %>
+    <%= link_to 'Back to auth tokens', auth_tokens_path, class: 'usa-button usa-button--tertiary' %>
   </div>
 <% end %>
