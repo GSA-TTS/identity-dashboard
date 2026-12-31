@@ -1,0 +1,204 @@
+// Form layout. Controls and messages come from the design system; these rules arrange them.
+
+@use 'tokens/nds' as nds;
+
+.portal-form {
+  display: flex;
+  flex-direction: column;
+  gap: nds.space(24);
+  max-width: 40rem;
+}
+
+.portal-form--wide {
+  max-width: 56rem;
+}
+
+.portal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+
+  .usa-label {
+    margin-bottom: nds.space(8);
+  }
+
+  .usa-hint {
+    margin: 0 0 nds.space(8);
+    max-width: 44rem;
+  }
+
+  .usa-input,
+  .usa-select,
+  .usa-textarea {
+    margin-top: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .usa-textarea {
+    min-height: 7rem;
+  }
+
+  .usa-error-message {
+    max-width: none;
+  }
+}
+
+// The marker for required fields; the field's label also carries the word for screen readers.
+.portal-required {
+  color: nds.$text-destructive;
+  margin-inline-start: nds.space(4);
+  text-decoration: none;
+}
+
+.portal-optional {
+  color: nds.$text-secondary;
+  font-weight: nds.$font-regular;
+  margin-inline-start: nds.space(4);
+}
+
+.portal-required-legend {
+  color: nds.$text-secondary;
+  margin: 0 0 nds.space(16);
+}
+
+.portal-fieldset {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+
+  > legend {
+    margin-bottom: nds.space(8);
+    padding: 0;
+  }
+}
+
+.portal-fieldset--bordered {
+  border: nds.$stroke-hairline solid nds.$border-tertiary;
+  border-radius: nds.radius(16);
+  padding: nds.space(16) nds.space(20);
+}
+
+.portal-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: nds.space(8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// Repeated rows (team members, redirect URIs).
+.portal-row {
+  align-items: flex-start;
+  display: grid;
+  gap: nds.space(12) nds.space(16);
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (width >= 40em) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto;
+  }
+}
+
+.portal-row__action {
+  @media (width >= 40em) {
+    align-self: end;
+  }
+}
+
+.portal-row + .portal-row {
+  margin-top: nds.space(16);
+}
+
+// Native file input + preview, shown above a visible label.
+.portal-file {
+  display: flex;
+  flex-direction: column;
+  gap: nds.space(8);
+
+  input[type='file'] {
+    max-width: 100%;
+  }
+}
+
+.portal-file__preview {
+  border: nds.$stroke-hairline solid nds.$border-tertiary;
+  border-radius: nds.radius(12);
+  max-height: 8rem;
+  max-width: 100%;
+  padding: nds.space(8);
+}
+
+// A read-only value with a copy button.
+.portal-copy-field {
+  margin-block: nds.space(8) nds.space(16);
+  max-width: 40rem;
+}
+
+.portal-copy-field__control {
+  align-items: stretch;
+  display: flex;
+  gap: nds.space(8);
+
+  .usa-input,
+  .usa-textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .usa-button {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+.usa-input[readonly],
+.usa-textarea[readonly],
+.usa-select[aria-readonly='true'] {
+  background: nds.$base-lightest;
+}
+
+// Remove-row and other small row actions stay readable at small sizes.
+.remove-row {
+  white-space: nowrap;
+}
+
+.usa-form-group--error {
+  margin-left: 0;
+}
+
+// Native <select> keeps its arrow in the design system's select styling.
+.portal-select-note {
+  color: nds.$text-secondary;
+  margin: nds.space(4) 0 0;
+}
+
+// A radio group's per-option description sits under the option's name.
+.radio__label-text {
+  display: block;
+  font-weight: nds.$font-medium;
+}
+
+.radio__label-description {
+  color: nds.$text-secondary;
+  display: block;
+  font-weight: nds.$font-regular;
+  margin-top: nds.space(2);
+}
+
+.radio-group,
+.checkbox-group {
+  max-width: 40rem;
+}
+
+.radio-group--plain {
+  background: transparent;
+  border: 0;
+}
+
+.portal-copy-field__value {
+  align-self: center;
+  overflow-wrap: anywhere;
+}

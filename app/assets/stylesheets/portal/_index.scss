@@ -1,0 +1,12 @@
+// Partner Portal page styles.
+//
+// Everything here builds on the design system's tokens and components (see
+// `application.css.scss`). Keep a rule here only when it styles one portal screen or a small
+// group of related screens; anything reusable belongs in the design system.
+
+@forward 'shell';
+@forward 'content';
+@forward 'forms';
+@forward 'tabs';
+@forward 'wizard';
+@forward 'reports';

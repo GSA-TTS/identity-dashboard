@@ -6,21 +6,26 @@
   },
   "scripts": {
     "build": "webpack",
-    "build:css": "build-sass app/assets/stylesheets/*.css.scss --out-dir=app/assets/builds",
+    "build:css": "npm run build:css:nds && npm run build:css:dark",
     "herb:lint": "herb-lint --simple",
-    "lint": "eslint . --ignore-pattern public --ignore-pattern doc --ignore-pattern vendor --ignore-pattern app/assets/builds --ignore-pattern coverage"
+    "lint": "eslint . --ignore-pattern public --ignore-pattern doc --ignore-pattern vendor --ignore-pattern app/assets/builds --ignore-pattern coverage",
+    "build:css:nds": "build-sass app/assets/stylesheets/application.css.scss app/assets/stylesheets/print.css.scss --load-path=node_modules/@18f/identity-design-system/packages-nds --out-dir=app/assets/builds",
+    "build:css:dark": "node scripts/build-nds-dark-mode.mjs",
+    "watch:css": "npm run build:css:nds -- --watch"
   },
   "dependencies": {
     "@18f/identity-build-sass": "^3.2.0",
-    "@18f/identity-design-system": "9.8.0",
+    "@18f/identity-design-system": "^10.0.0",
     "@babel/core": "^7.26.10",
     "@babel/preset-env": "^7.27.1",
     "@rails/ujs": "^6.1.6",
     "babel-loader": "^10.0.0",
     "babel-plugin-polyfill-corejs3": "^0.8.0",
+    "browserslist": "^4.28.7",
     "chartkick": "^5.0.1",
     "core-js": "^3.23.4",
     "highcharts": "^13.0.0",
+    "lightningcss": "^1.33.0",
     "webpack": "^5.105.4",
     "webpack-cli": "^5.1.4"
   },

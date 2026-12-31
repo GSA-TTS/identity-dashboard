@@ -1,0 +1,128 @@
+// Tab component: a tablist on wide screens that collapses to a disclosure on narrow ones.
+// The design system has no tabs, so this follows its pill / ring conventions.
+
+@use 'tokens/nds' as nds;
+
+.usa-tab__section {
+  margin-block: nds.space(16) nds.space(24);
+}
+
+.usa-tab {
+  border-bottom: nds.$stroke-hairline solid nds.$border-tertiary;
+  position: relative;
+}
+
+.usa-tab__accordion {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: nds.$stroke-control solid nds.$secondary;
+  color: nds.$text-primary;
+  cursor: pointer;
+  display: flex;
+  font-family: nds.$font-family;
+  font-size: nds.$text-body-m;
+  font-weight: nds.$font-semibold;
+  justify-content: space-between;
+  min-height: nds.space(44);
+  padding: nds.space(8) nds.space(12);
+  text-align: start;
+  width: 100%;
+
+  &:focus-visible {
+    @include nds.focus-ring();
+  }
+
+  .usa-tab__active {
+    align-items: center;
+    display: flex;
+    gap: nds.space(8);
+    justify-content: space-between;
+    margin: 0;
+    width: 100%;
+  }
+
+  &[aria-expanded='true'] .usa-icon {
+    transform: rotate(180deg);
+  }
+
+  @media (width >= 40em) {
+    display: none;
+  }
+}
+
+.usa-tab__list {
+  display: none;
+  flex-direction: column;
+  margin: 0;
+
+  &.is-active,
+  &.default-active {
+    display: flex;
+  }
+
+  @media (width >= 40em) {
+    display: flex;
+    flex-direction: row;
+    gap: nds.space(4);
+  }
+}
+
+.usa-tab__item {
+  background: nds.$base-lightest;
+  color: nds.$text-primary;
+  display: block;
+  font-family: nds.$font-family;
+  font-size: nds.$text-body-m;
+  font-weight: nds.$font-medium;
+  letter-spacing: nds.$text-letter-spacing-label;
+  min-height: nds.space(44);
+  padding: nds.space(12) nds.space(16);
+  position: relative;
+  text-decoration: none;
+
+  &:hover {
+    background: nds.$background-tertiary;
+    color: nds.$text-primary;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    @include nds.focus-ring();
+    z-index: 1;
+  }
+
+  &.is-active {
+    font-weight: nds.$font-semibold;
+  }
+
+  @media (width >= 40em) {
+    background: transparent;
+    border-bottom: nds.$stroke-control solid transparent;
+    border-radius: nds.radius(8) nds.radius(8) 0 0;
+    margin-bottom: calc(-1 * #{nds.$stroke-hairline});
+
+    &:hover {
+      border-bottom-color: nds.$border-primary;
+    }
+
+    &.is-active {
+      border-bottom-color: nds.$secondary;
+    }
+  }
+}
+
+.usa-tab__display {
+  margin-top: nds.space(16);
+}
+
+.usa-tab__panel {
+  content-visibility: auto;
+
+  &:focus-visible {
+    @include nds.focus-ring();
+  }
+}

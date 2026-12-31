@@ -1,0 +1,469 @@
+// Content patterns shared by several portal screens.
+
+@use 'tokens/nds' as nds;
+
+.portal-title {
+  color: nds.$text-primary;
+  font-family: nds.$font-family;
+  font-size: nds.$text-heading-m-mobile;
+  font-weight: nds.$text-weight-heading-m;
+  letter-spacing: nds.$text-letter-spacing-heading;
+  line-height: nds.$text-line-height-heading-m;
+  margin: 0 0 nds.space(12);
+  text-wrap: balance;
+
+  @media (width >= #{nds.$breakpoint-medium}) {
+    font-size: nds.$text-heading-m;
+  }
+}
+
+.portal-lead {
+  color: nds.$text-secondary;
+  font-size: nds.$text-body-m;
+  line-height: nds.$text-line-height-body;
+  margin: 0 0 nds.space(24);
+  max-width: 44rem;
+}
+
+.portal-section {
+  margin-block-start: nds.space(40);
+
+  > h2 {
+    font-size: nds.$text-heading-section;
+    font-weight: nds.$text-weight-heading-section;
+    letter-spacing: nds.$text-letter-spacing-heading-section;
+    line-height: nds.$text-line-height-heading-section;
+    margin: 0 0 nds.space(16);
+  }
+}
+
+.portal-heading {
+  color: nds.$text-primary;
+  font-family: nds.$font-family;
+  font-size: nds.$text-heading-section;
+  font-weight: nds.$text-weight-heading-section;
+  letter-spacing: nds.$text-letter-spacing-heading-section;
+  line-height: nds.$text-line-height-heading-section;
+  margin: nds.space(32) 0 nds.space(12);
+}
+
+.portal-subheading {
+  font-family: nds.$font-family;
+  font-size: nds.$text-heading-s;
+  font-weight: nds.$font-semibold;
+  letter-spacing: nds.$text-letter-spacing-label;
+  margin: nds.space(24) 0 nds.space(8);
+}
+
+.portal-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: nds.space(12);
+  margin-block: nds.space(24);
+
+  // `button_to` wraps each button in a form.
+  form {
+    margin: 0;
+  }
+
+  .usa-button {
+    width: auto;
+  }
+}
+
+.portal-actions--divided {
+  border-top: nds.$stroke-hairline solid nds.$border-tertiary;
+  padding-top: nds.space(24);
+}
+
+.portal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: nds.space(16);
+}
+
+.portal-prose {
+  max-width: 44rem;
+
+  > * + * {
+    margin-block-start: nds.space(12);
+  }
+
+  ul,
+  ol {
+    padding-inline-start: nds.space(24);
+  }
+}
+
+.portal-mono {
+  font-family: nds.$font-family-mono;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+// Cards listing teams / configurations.
+.portal-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: nds.space(16);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.portal-card {
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: nds.space(8);
+  }
+
+  h2,
+  h3 {
+    font-size: nds.$text-heading-s;
+    font-weight: nds.$font-semibold;
+    letter-spacing: nds.$text-letter-spacing-label;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.portal-card__header {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: nds.space(12);
+  justify-content: space-between;
+}
+
+.portal-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: nds.space(8);
+  list-style: none;
+  margin: nds.space(4) 0 0;
+  padding: 0;
+}
+
+// Label / value pairs: a definition list that reads as a two-column summary on wide screens.
+.portal-dl {
+  display: grid;
+  gap: nds.space(4) nds.space(24);
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 0 nds.space(24);
+
+  @media (width >= 40em) {
+    grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+  }
+
+  dt {
+    color: nds.$text-secondary;
+    font-weight: nds.$font-medium;
+    margin: nds.space(12) 0 0;
+
+    @media (width >= 40em) {
+      margin: 0;
+      padding-block: nds.space(12);
+    }
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    @media (width >= 40em) {
+      border-top: nds.$stroke-hairline solid nds.$border-tertiary;
+      padding-block: nds.space(12);
+    }
+  }
+
+  @media (width >= 40em) {
+    dt {
+      border-top: nds.$stroke-hairline solid nds.$border-tertiary;
+    }
+  }
+}
+
+.portal-dl--compact {
+  dd + dd {
+    margin-block-start: nds.space(4);
+  }
+}
+
+// Tables
+.portal-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.usa-table {
+  width: 100%;
+
+  th,
+  td {
+    vertical-align: top;
+  }
+
+  caption {
+    font-weight: nds.$font-semibold;
+    text-align: start;
+  }
+
+  .usa-table__actions {
+    white-space: nowrap;
+  }
+}
+
+.usa-table--stacked-actions td {
+  .link + .link {
+    margin-inline-start: nds.space(12);
+  }
+}
+
+// Certificates close to or past their expiry. Colour is paired with text in the cell.
+.usa-table td.certificate-expired,
+.certificate-expired {
+  background: nds.$error-lighter;
+  color: nds.$error-darker;
+  font-weight: nds.$font-medium;
+}
+
+.usa-table td.certificate-warning,
+.certificate-warning {
+  background: nds.$warning-lighter;
+  color: nds.$warning-darker;
+  font-weight: nds.$font-medium;
+}
+
+// Inline code and pre blocks
+// The design system's syntax theme paints XML preprocessor tags in a green that misses 4.5:1.
+pre.highlight .cp {
+  color: nds.$success-darker;
+}
+
+pre.highlight,
+.portal-pre {
+  background: nds.$base-lightest;
+  border-radius: nds.radius(12);
+  max-width: 100%;
+  overflow: auto;
+  padding: nds.space(16);
+}
+
+.text-wrap {
+  word-break: break-all;
+}
+
+// Pagination: the design system restyles .usa-pagination; add breathing room.
+.usa-pagination {
+  margin-block: nds.space(24);
+}
+
+// Landing page
+.portal-hero {
+  background: nds.$primary-lightest;
+  border-radius: nds.radius(24);
+  padding: nds.space(48) nds.space(32);
+}
+
+.portal-hero__body {
+  max-width: 40rem;
+}
+
+.portal-hero__title {
+  font-size: nds.$text-heading-l-mobile;
+  font-weight: nds.$text-weight-heading-l;
+  letter-spacing: nds.$text-letter-spacing-heading;
+  line-height: nds.$text-line-height-heading-l;
+  margin: 0 0 nds.space(16);
+  text-wrap: balance;
+
+  @media (width >= #{nds.$breakpoint-medium}) {
+    font-size: nds.$text-heading-l;
+  }
+}
+
+.portal-feature-grid {
+  display: grid;
+  gap: nds.space(16);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.portal-feature {
+  h3 {
+    align-items: center;
+    display: flex;
+    font-size: nds.$text-heading-s;
+    gap: nds.space(8);
+    margin: 0 0 nds.space(8);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.portal-sign-in-logo {
+  height: 1rem;
+  margin-inline-start: nds.space(8);
+  vertical-align: middle;
+  width: auto;
+}
+
+.portal-notice {
+  max-width: 44rem;
+}
+
+// Search form: a visible label above the input with the button beside it.
+.portal-search {
+  max-width: 40rem;
+}
+
+.portal-search__row {
+  align-items: stretch;
+  display: flex;
+  gap: nds.space(8);
+
+  .usa-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .usa-button {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+.portal-inline-form {
+  display: inline;
+  margin: 0;
+}
+
+.portal-pager {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-block: nds.space(16);
+}
+
+.portal-status-icon {
+  flex: none;
+  vertical-align: text-bottom;
+}
+
+.portal-status-icon--success {
+  color: nds.$success-dark;
+}
+
+.portal-status-icon--error {
+  color: nds.$error-dark;
+}
+
+.portal-status-icon--warning {
+  color: nds.$warning-darker;
+}
+
+.portal-hint-inline {
+  color: nds.$text-secondary;
+}
+
+.portal-error-text {
+  color: nds.$text-destructive;
+  font-weight: nds.$font-medium;
+}
+
+.portal-status-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li + li {
+    margin-block-start: nds.space(8);
+  }
+}
+
+.portal-version {
+  border-top: nds.$stroke-hairline solid nds.$border-tertiary;
+  padding-block: nds.space(16);
+}
+
+.portal-back-link {
+  align-items: center;
+  display: inline-flex;
+  gap: nds.space(4);
+  margin-block-end: nds.space(16);
+}
+
+.portal-example {
+  display: block;
+  font-family: nds.$font-family-mono;
+  font-size: 0.875rem;
+  margin-block-start: nds.space(4);
+}
+
+// The "ready to deploy" call to action and other single-column notices.
+.portal-call-to-action {
+  margin-block: nds.space(24);
+
+  .card__body {
+    align-items: flex-start;
+  }
+}
+
+// Detail pages: a label above the value, guidance beneath.
+.portal-details {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.portal-detail {
+  border-top: nds.$stroke-hairline solid nds.$border-tertiary;
+  padding-block: nds.space(16);
+
+  &:last-child {
+    border-bottom: nds.$stroke-hairline solid nds.$border-tertiary;
+  }
+
+  dt {
+    color: nds.$text-secondary;
+    font-weight: nds.$font-medium;
+    margin: 0 0 nds.space(4);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: nds.space(4) 0 0;
+    max-width: 48rem;
+  }
+}
+
+.portal-disclosure {
+  margin-block: nds.space(12);
+
+  summary {
+    cursor: pointer;
+    font-weight: nds.$font-medium;
+    padding-block: nds.space(4);
+
+    &:focus-visible {
+      @include nds.focus-ring();
+    }
+  }
+}
+
+.portal-certificate {
+  margin-block: nds.space(12);
+}

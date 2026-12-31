@@ -1,0 +1,163 @@
+// Reports: summary tiles and Highcharts, restyled with the design system's tokens.
+//
+// Highcharts' own stylesheet (styled mode) reads its colours from custom properties, which lets
+// the chart follow the design system's palette and the reader's light or dark preference.
+
+@use 'tokens/nds' as nds;
+@use '../../../../node_modules/highcharts/css/highcharts';
+
+:root {
+  --highcharts-color-0: #{nds.$primary-dark};
+  --highcharts-color-1: #{nds.$secondary};
+  --highcharts-color-2: #{nds.$warning};
+  --highcharts-color-3: #{nds.$primary};
+  --highcharts-neutral-color-100: #{nds.$black};
+  --highcharts-neutral-color-80: #{nds.$text-secondary};
+  --highcharts-neutral-color-60: #{nds.$text-secondary};
+  --highcharts-neutral-color-40: #{nds.$base-light};
+  --highcharts-neutral-color-20: #{nds.$base-lighter};
+  --highcharts-neutral-color-10: #{nds.$base-lightest};
+  --highcharts-background-color: #{nds.$white};
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --highcharts-color-0: #81c5f8;
+    --highcharts-color-1: #ff6369;
+    --highcharts-color-2: #e0a45e;
+    --highcharts-color-3: #4cc38a;
+    --highcharts-neutral-color-100: #fff;
+    --highcharts-neutral-color-80: #e0e0e0;
+    --highcharts-neutral-color-60: #c4c4c8;
+    --highcharts-neutral-color-40: #6e6e74;
+    --highcharts-neutral-color-20: #3a3a3c;
+    --highcharts-neutral-color-10: #2a2a2a;
+    --highcharts-background-color: #1e1e1e;
+  }
+}
+
+.highcharts-container {
+  font-family: nds.$font-family;
+}
+
+.data-graph {
+  &__color-swapped {
+    --highcharts-color-0: #{nds.$secondary};
+    --highcharts-color-1: #{nds.$primary-dark};
+    --highcharts-color-2: #{nds.$primary};
+    --highcharts-color-3: #{nds.$warning};
+  }
+
+  &__color-reduced {
+    --highcharts-color-0: #{nds.$primary-dark};
+    --highcharts-color-1: #{nds.$primary};
+  }
+
+  &__title {
+    font-weight: nds.$font-semibold;
+    margin: 0 0 nds.space(4);
+  }
+
+  &__headline {
+    font-weight: nds.$font-semibold;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .data-graph {
+    &__color-swapped {
+      --highcharts-color-0: #ff6369;
+      --highcharts-color-1: #81c5f8;
+      --highcharts-color-2: #4cc38a;
+      --highcharts-color-3: #e0a45e;
+    }
+
+    &__color-reduced {
+      --highcharts-color-0: #81c5f8;
+      --highcharts-color-1: #4cc38a;
+    }
+  }
+}
+
+.data-graph--container {
+  background: var(--highcharts-background-color);
+  border: nds.$stroke-hairline solid nds.$border-tertiary;
+  border-radius: nds.radius(16);
+  margin-block-end: nds.space(24);
+  padding: nds.space(16);
+
+  p:empty {
+    display: none;
+  }
+}
+
+.data-summary {
+  background: nds.$base-lightest;
+  border-radius: nds.radius(16);
+  padding: nds.space(16) nds.space(20);
+
+  &__title {
+    color: nds.$text-secondary;
+    font-size: nds.$text-label-s;
+    font-weight: nds.$font-semibold;
+    letter-spacing: nds.$text-letter-spacing-label-s;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  &__number {
+    font-size: nds.$text-heading-m-mobile;
+    font-weight: nds.$text-weight-heading-m;
+    letter-spacing: nds.$text-letter-spacing-heading;
+    line-height: nds.$text-line-height-heading-m;
+    margin: nds.space(4) 0 0;
+  }
+
+  &__description {
+    color: nds.$text-secondary;
+    margin: nds.space(8) 0 0;
+  }
+}
+
+.portal-data-summary-grid {
+  display: grid;
+  gap: nds.space(16);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin-block: nds.space(16) nds.space(24);
+}
+
+.chart-sized {
+  min-height: 12rem;
+}
+
+.portal-chart-grid {
+  display: grid;
+  gap: nds.space(16);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+}
+
+.portal-chart-empty {
+  align-items: center;
+  background: nds.$primary-lightest;
+  border-radius: nds.radius(12);
+  display: flex;
+  justify-content: center;
+  padding: nds.space(24);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.portal-report-selects {
+  display: grid;
+  gap: nds.space(16);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.portal-issuer {
+  background: nds.$primary-lightest;
+  border-radius: nds.radius(8);
+  padding: nds.space(2) nds.space(8);
+}

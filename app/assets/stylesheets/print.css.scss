@@ -1,0 +1,12 @@
+// Print: hide chrome and controls that make no sense on paper.
+@media print {
+  .official-banner,
+  .account-header,
+  .portal-nav,
+  .portal-footer,
+  .auth-page__footer-wrapper,
+  .usa-button,
+  .skip-link {
+    display: none;
+  }
+}

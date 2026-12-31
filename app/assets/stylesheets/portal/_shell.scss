@@ -1,0 +1,214 @@
+// Page chrome: header, side navigation, main column and footer.
+
+@use 'tokens/nds' as nds;
+
+$portal-nav-width: 15.75rem;
+$portal-breakpoint: nds.$breakpoint-medium;
+
+.portal-page {
+  --nds-page-background: #{nds.$white};
+}
+
+.portal-header {
+  align-items: center;
+  background: nds.$white;
+  border-bottom: nds.$stroke-hairline solid nds.$base-lighter;
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  gap: nds.space(24);
+  justify-content: space-between;
+  min-height: nds.space(72);
+  padding: nds.space(12) nds.space(48);
+
+  @media (width < #{$portal-breakpoint}) {
+    padding-inline: nds.space(24);
+  }
+}
+
+.portal-brand {
+  align-items: center;
+  border-radius: nds.radius(4);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: nds.space(8) nds.space(12);
+  min-width: 0;
+  text-decoration: none;
+
+  &:focus-visible {
+    @include nds.transparent-focus-ring();
+  }
+}
+
+.portal-brand__logo {
+  display: block;
+  height: nds.space(24);
+  width: auto;
+}
+
+.portal-brand__name {
+  color: nds.$text-primary;
+  font-family: nds.$font-family;
+  font-size: nds.$text-body-m;
+  font-weight: nds.$font-semibold;
+  letter-spacing: nds.$text-letter-spacing-label;
+}
+
+.portal-header__account {
+  align-items: center;
+  display: flex;
+  flex: 0 1 auto;
+  gap: nds.space(16);
+  min-width: 0;
+}
+
+.portal-header__email {
+  color: nds.$text-secondary;
+  font-size: nds.$text-body-m;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  @media (width < 40em) {
+    display: none;
+  }
+}
+
+.portal-shell {
+  display: grid;
+  grid-template-columns: $portal-nav-width minmax(0, 1fr);
+  min-height: 0;
+  width: 100%;
+
+  @media (width < #{$portal-breakpoint}) {
+    display: block;
+  }
+}
+
+.portal-shell__nav {
+  box-shadow: inset calc(-1 * #{nds.$stroke-hairline}) 0 nds.$border-tertiary;
+  box-sizing: border-box;
+
+  @media (width < #{$portal-breakpoint}) {
+    box-shadow: inset 0 calc(-1 * #{nds.$stroke-hairline}) nds.$border-tertiary;
+    padding: nds.space(8) nds.space(24);
+  }
+}
+
+.portal-nav-disclosure {
+  > summary {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+}
+
+// The menu toggle only exists on narrow screens; on wider ones the list is always visible.
+.portal-nav-toggle {
+  display: none;
+
+  @media (width < #{$portal-breakpoint}) {
+    align-items: center;
+    border-radius: nds.radius(24);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: nds.$font-family;
+    font-size: nds.$text-label-m;
+    font-weight: nds.$text-weight-label-m-emphasis;
+    gap: nds.space(8);
+    min-height: nds.space(44);
+    padding-inline: nds.space(12);
+
+    &:hover {
+      background: nds.$base-lightest;
+    }
+
+    &:focus-visible {
+      @include nds.focus-ring();
+    }
+  }
+}
+
+.portal-nav {
+  @media (width < #{$portal-breakpoint}) {
+    padding: nds.space(8) 0;
+  }
+}
+
+.portal-nav__group {
+  margin-block-start: nds.space(16);
+}
+
+.portal-nav__group-label {
+  color: nds.$text-secondary;
+  font-family: nds.$font-family;
+  font-size: nds.$text-label-s;
+  font-weight: nds.$font-semibold;
+  letter-spacing: nds.$text-letter-spacing-label-s;
+  margin: 0 0 nds.space(8);
+  padding-inline: nds.space(16);
+  text-transform: uppercase;
+}
+
+.account-nav__link[aria-current] {
+  background: nds.$background-tertiary;
+}
+
+.portal-main {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: nds.space(48) nds.space(48) nds.space(80);
+
+  @media (width < #{$portal-breakpoint}) {
+    padding: nds.space(32) nds.space(24) nds.space(64);
+  }
+}
+
+.portal-main--signed-out {
+  flex: 1 0 auto;
+}
+
+.portal-content {
+  max-width: 72rem;
+}
+
+.portal-content--wide {
+  margin-inline: auto;
+  max-width: 72rem;
+}
+
+.portal-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: nds.space(12);
+  margin-block-end: nds.space(24);
+
+  .usa-alert {
+    margin: 0;
+    max-width: none;
+  }
+}
+
+// Footer: agency on one side, the portal's links on the other.
+.portal-footer__links {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.page-footer__agency-name .link {
+  color: inherit;
+}
+
+.page-footer {
+  padding-inline: nds.space(48);
+
+  @media (width < #{$portal-breakpoint}) {
+    padding-inline: nds.space(24);
+  }
+}
+
+// The identifier required of agency sites sits under the footer on public pages.
+.usa-identifier {
+  flex: 0 0 auto;
+}

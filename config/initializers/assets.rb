@@ -9,3 +9,8 @@ Rails.application.config.assets.paths.push(
   'node_modules/@18f/identity-design-system/dist/assets/fonts',
   'node_modules/@18f/identity-design-system/dist/assets/js',
 )
+
+# The design system's compiled CSS references its icons and fonts relative to its own dist/
+# directory; rewrite those to logical asset paths so Propshaft can resolve and digest them.
+require Rails.root.join('lib/nds_design_system_image_urls')
+Rails.application.config.assets.compilers.unshift(['text/css', NdsDesignSystemImageUrls])

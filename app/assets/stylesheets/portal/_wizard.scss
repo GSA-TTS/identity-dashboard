@@ -1,0 +1,98 @@
+// The multi-step configuration wizard and team creation steps.
+
+@use 'tokens/nds' as nds;
+
+.portal-progress {
+  margin-block-end: nds.space(16);
+}
+
+.wizard-container {
+  fieldset {
+    border: 0;
+    margin: 0;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  pre,
+  dl {
+    max-width: 100%;
+    overflow: auto;
+  }
+
+  .wizard-main {
+    border-top: nds.$stroke-hairline solid nds.$border-tertiary;
+    margin: nds.space(24) 0;
+    padding-top: nds.space(24);
+
+    > .usa-alert {
+      margin: nds.space(20) 0;
+    }
+  }
+
+  // One question per field: label and guidance on the left, input on the right at desktop width.
+  .wizard-field {
+    border-bottom: nds.$stroke-hairline solid nds.$border-tertiary;
+    display: grid;
+    gap: nds.space(12) nds.space(32);
+    grid-template-columns: minmax(0, 1fr);
+    padding: nds.space(24) 0;
+
+    @media (width >= 64em) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .usa-label {
+      margin: 0 0 nds.space(4);
+    }
+
+    .usa-hint {
+      margin: 0;
+    }
+
+    .usa-input,
+    .usa-select,
+    .usa-textarea {
+      max-width: none;
+      width: 100%;
+    }
+
+    .usa-textarea {
+      min-height: 5rem;
+    }
+
+    code {
+      word-break: break-word;
+    }
+  }
+
+  .wizard-field__guidance,
+  .wizard-field__control {
+    min-width: 0;
+  }
+
+  .wizard-footer {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: nds.space(12);
+    margin-top: nds.space(32);
+
+    form,
+    .usa-button {
+      width: auto;
+    }
+  }
+
+  .usa-checkbox,
+  .usa-radio {
+    margin: 0;
+    padding: 0;
+  }
+
+  #promote_accordion ul ul {
+    list-style-type: inherit;
+  }
+}
