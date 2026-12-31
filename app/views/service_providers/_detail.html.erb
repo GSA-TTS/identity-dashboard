@@ -1,0 +1,15 @@
+<%# One labelled value on a details page.
+    locals: label, value (optional), hint (optional); a block replaces `value`. %>
+<div class="portal-detail">
+  <dt><%= label %></dt>
+  <dd>
+    <% if local_assigns.key?(:value) %>
+      <span class="portal-mono"><%= local_assigns[:value] %></span>
+    <% else %>
+      <%= yield %>
+    <% end %>
+    <% if local_assigns[:hint].present? %>
+      <p class="usa-hint"><%= local_assigns[:hint] %></p>
+    <% end %>
+  </dd>
+</div>

@@ -63,7 +63,6 @@ function protocolOptionSetup() {
   const samlFields = document.querySelectorAll('.saml-fields');
   const oidcFields = document.querySelectorAll('.oidc-fields');
   const privateKeyJwtFields = document.querySelectorAll('.private-key-jwt-fields');
-  const certificatesLabel = document.getElementById('certificates-label');
   const spAcsUrl = document.getElementById('service_provider_acs_url');
   const returnToSpUrl = document.getElementById('service_provider_return_to_sp_url');
 
@@ -83,7 +82,6 @@ function protocolOptionSetup() {
   const toggleFormFields = (protocol) => {
     const isPrivateKeyJwt = protocol === 'openid_connect_private_key_jwt';
     privateKeyJwtFields.forEach(isPrivateKeyJwt ? showElement : hideElement);
-    certificatesLabel.classList.toggle('usa-input-required', isPrivateKeyJwt);
     switch (protocol) {
       case 'openid_connect_private_key_jwt':
       case 'openid_connect_pkce':
@@ -121,11 +119,10 @@ function certificateUploadSetup() {
 
   // Functions
   const setPemError = (message) => {
-    pemInputMessage.textContent = message;
+    pemInputMessage.replaceChildren();
+    pemInputMessage.classList.toggle('usa-error-message', Boolean(message));
     if (message) {
-      pemInputMessage.classList.add('usa-error-message');
-    } else {
-      pemInputMessage.classList.remove('usa-error-message');
+      pemInputMessage.append(message);
     }
   };
 
@@ -190,10 +187,11 @@ function redirectURISetup() {
 
   // Functions
   const handleRedirectURIClick = () => {
-    const lastInput = document.querySelector('.service_provider_redirect_uris input:last-child');
+    const lastInput = redirectURIContainer.querySelector('input:last-of-type');
     const newInput = lastInput.cloneNode(true);
     newInput.value = '';
     redirectURIContainer.appendChild(newInput);
+    newInput.focus();
   };
 
   // Event triggers

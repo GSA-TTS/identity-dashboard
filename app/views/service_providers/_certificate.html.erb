@@ -3,8 +3,8 @@ locals:
 - certificate (required)
 - block for extra content inside card (optional)
 %>
-<div class="lg-card margin-top-2">
-  <dl class="compact-definition bold-definition padding-bottom-2">
+<%= render NDS::CardComponent.new(class: 'portal-card portal-certificate') do %>
+  <dl class="portal-dl portal-dl--compact">
     <dt>Issuer</dt>
     <dd><%= certificate.issuer %></dd>
 
@@ -12,23 +12,21 @@ locals:
     <dd><%= certificate.subject %></dd>
 
     <dt>Serial Number</dt>
-    <dd class="font-mono-xs"><%= certificate.serial %></dd>
+    <dd class="portal-mono"><%= certificate.serial %></dd>
 
     <dt>Expiration</dt>
     <dd>
-      <%= content_tag(:span, class: ['font-mono-xs', certificate.expiration_css_class]) do %>
+      <%= content_tag(:span, class: ['portal-mono', certificate.expiration_css_class]) do %>
         <%= certificate.not_after %>
       <% end %>
       (<%= time_ago_in_words certificate.not_after %>)
     </dd>
   </dl>
 
-  <details>
-    <summary>
-      Raw Certificate
-    </summary>
-    <pre><code><%= certificate.to_pem %></code></pre>
+  <details class="portal-disclosure">
+    <summary>Raw Certificate</summary>
+    <pre class="portal-pre" tabindex="0"><code><%= certificate.to_pem %></code></pre>
   </details>
 
   <%= yield %>
-</div>
+<% end %>

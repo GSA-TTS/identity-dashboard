@@ -58,6 +58,6 @@ RSpec.describe 'service_providers/_certificate.html.erb' do
       HTML
     end
 
-    expect(rendered).to have_css('.lg-card > #from-block')
+    expect(rendered).to have_css('.portal-certificate #from-block')
   end
 end

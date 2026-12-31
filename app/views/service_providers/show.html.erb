@@ -1,7 +1,9 @@
 <% content_for(:title, 'Configuration details') %>
-<%= link_to 'View configs', '/service_providers', :class => 'usa-link' %>
+<%= link_to service_providers_path, class: 'link portal-back-link' do %>
+  <%= render NDS::IconComponent.new(icon: :chevron_left, size: 16) %> View configs
+<% end %>
 
-<h1 class="usa-display">Details for "<%= service_provider.friendly_name %>"</h1>
+<h1 class="portal-title">Details for "<%= service_provider.friendly_name %>"</h1>
 <% if service_provider.moved_to_prod? %>
   <%= render partial: 'moved_to_prod_notice' %>
 <% end %>
@@ -10,239 +12,112 @@
   <%= render partial: 'prod_config_call_to_action' %>
 <% end %>
 
+<dl class="portal-details">
+  <% if !prod_like_env? %>
+    <%= render 'detail', label: 'Portal Configuration:', value: (service_provider.prod_config ? 'Production' : 'Sandbox') %>
+  <% end %>
+  <% if @show_status_indicator %>
+    <%= render 'detail', label: 'Portal Production Status:', value: service_provider.status.capitalize %>
+  <% end %>
 
-<% if !prod_like_env? %>
-  <h2 class="margin-bottom-0">
-    <label for="identity_protocol">Portal Configuration:</label>
-    <span class="font-mono-xs margin-left-5"><%= service_provider.prod_config ? 'Production' : 'Sandbox' %></span>
-  </h2>
-  <hr>
-<% end %>
-<% if @show_status_indicator %>
-  <h2 class="margin-bottom-0">
-    Portal Production Status:
-    <span class="font-mono-xs margin-left-5"><%= service_provider.status.capitalize %></span>
-  </h2>
-  <hr>
-<% end %>
+  <%= render 'detail', label: 'App name:', value: service_provider.app_name, hint: t('service_provider_form.app_name_html') %>
+  <%= render 'detail', label: 'Friendly name:', value: service_provider.friendly_name, hint: t('service_provider_form.friendly_name') %>
+  <%= render 'detail', label: 'Description:', value: service_provider.description, hint: I18n.t('service_provider_form.description') %>
+  <%= render 'detail', label: 'Agency:', value: service_provider&.agency&.name %>
 
-<h2 class="margin-bottom-0">
-  <label for="name">App name: </label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.app_name %></span>
-</h2>
-<p class="text-italic"><%= t('service_provider_form.app_name_html') %></p>
-<hr>
+  <% if service_provider.team.present? %>
+    <%= render 'detail', label: 'Team:', hint: I18n.t('service_provider_form.team') do %>
+      <%= link_to service_provider.team, service_provider.team, class: 'link' %>
+    <% end %>
+  <% end %>
 
-<h2 class="margin-bottom-0">
-  <label for="name">Friendly name:</label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.friendly_name %></span>
-</h2>
-<p class="text-italic"><%= t('service_provider_form.friendly_name') %></p>
-<hr>
+  <%= render 'detail', label: 'Identity Protocol:', value: service_provider.identity_protocol, hint: I18n.t('service_provider_form.protocol') %>
+  <%= render 'detail', label: 'Level of Service:', value: service_provider.ial_friendly, hint: t('service_provider_form.identity_assurance_level_html') %>
+  <%= render 'detail', label: 'Default Authentication Assurance Level (AAL):', value: service_provider.aal_friendly %>
+  <%= render 'detail', label: 'Issuer:', value: service_provider.issuer, hint: safe_join([I18n.t('service_provider_form.change_issuer'), t('service_provider_form.issuer_html')], tag.br) %>
 
-<h2 class="margin-bottom-0">
-  <label for="description">Description:</label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.description %></span>
-</h2>
-<p class="text-italic"><%= I18n.t('service_provider_form.description') %></p>
-<hr>
+  <% if current_user.logingov_staff? %>
+    <%= render partial: 'allow_prompt_login', locals: { service_provider: service_provider } %>
+    <%= render partial: 'email_nameid_format_allowed', locals: { service_provider: service_provider } %>
+  <% elsif service_provider.allow_prompt_login? %>
+    <%= render partial: 'allow_prompt_login', locals: { service_provider: service_provider } %>
+  <% end %>
 
-<h2 class="margin-bottom-0">
-  <label for="agency">Agency:</label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider&.agency&.name %></span>
-</h2>
-<hr>
+  <%= render 'detail', label: 'Uploaded Logo:' do %>
+    <% if service_provider.logo_file.attached? %>
+      <%= image_tag url_for(service_provider.logo_file), alt: "#{service_provider.friendly_name} logo", height: '120' %>
+    <% else %>
+      No file uploaded
+    <% end %>
+  <% end %>
 
-<% if service_provider.team.present? %>
-  <h2 class="margin-bottom-0">
-    <label for="team">Team:</label>
-    <span class="font-mono-xs margin-left-5"><%= link_to service_provider.team, service_provider.team,
-      {class: 'usa-link'} %></span>
-  </h2>
-  <p class="text-italic"><%= I18n.t('service_provider_form.team') %></p>
-<% end %>
-<hr>
+  <% if service_provider.identity_protocol == 'saml' %>
+    <%= render 'detail', label: 'Assertion Consumer Service URL:', value: service_provider.acs_url, hint: t('service_provider_form.assertion_consumer_service_url_html') %>
+    <%= render 'detail', label: 'Assertion Consumer Logout Service URL:', value: service_provider.assertion_consumer_logout_service_url, hint: t('service_provider_form.assertion_consumer_logout_service_url_html') %>
+    <%= render 'detail', label: 'SP Initiated Login URL:', value: service_provider.sp_initiated_login_url, hint: t('service_provider_form.sp_initiated_login_url') %>
+    <%= render 'detail', label: 'SAML Assertion Encryption:', value: service_provider.block_encryption, hint: I18n.t('service_provider_form.saml_assertion_encryption') %>
+    <%= render 'detail', label: 'Signed Response Message Requested:', value: (service_provider.signed_response_message_requested? ? 'Yes' : 'No'), hint: I18n.t('service_provider_form.signed_response_requested') %>
+    <%= render 'detail', label: 'Return to App URL:', value: service_provider.return_to_sp_url, hint: t('service_provider_form.return_to_app_url_html') %>
+  <% end %>
+</dl>
 
-<h2 class="margin-bottom-0">
-  <label for="identity_protocol">Identity Protocol:</label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.identity_protocol %></span>
-</h2>
-<p class="text-italic"><%= I18n.t('service_provider_form.protocol') %></p>
-<hr>
+<section class="portal-section" aria-labelledby="public-certificates-heading">
+  <h2 id="public-certificates-heading">Public certificates</h2>
+  <% service_provider.certificates.each do |certificate| %>
+    <%= render partial: 'certificate', locals: { certificate: certificate } %>
+  <% end %>
+</section>
 
-<h2 class="margin-bottom-0">
-  <label for="ial_friendly">Level of Service:</label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.ial_friendly %></span>
-</h2>
-<p class="text-italic"><%= t('service_provider_form.identity_assurance_level_html') %></p>
-<hr>
+<dl class="portal-details">
+  <%= render 'detail', label: 'Failure to Proof URL:', value: service_provider.failure_to_proof_url, hint: I18n.t('service_provider_form.failure_to_proof_url') %>
 
-<h2 class="margin-bottom-0">
-  <label for="aal_friendly">Default Authentication Assurance Level (AAL):</label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.aal_friendly %></span>
-</h2>
-<hr>
+  <% if policy(service_provider).edit_idv_follow_up? %>
+    <%= render 'detail', label: 'Post IdV Follow-up URL:', value: service_provider.post_idv_follow_up_url, hint: I18n.t('service_provider_form.post_idv_follow_up_url') %>
+  <% end %>
 
-<h2 class="margin-bottom-0">
-  <label for="issuer">Issuer:</label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.issuer %></span>
-</h2>
-<p class="text-italic"><%= I18n.t('service_provider_form.change_issuer') %></p>
-<p class="text-italic"><%= t('service_provider_form.issuer_html') %></p>
-<hr>
+  <%= render 'detail', label: 'Push Notification URL:', value: service_provider.push_notification_url, hint: t('service_provider_form.push_notification_url_html') %>
+
+  <% if service_provider.oidc? %>
+    <%= render 'detail', label: 'Redirect URIs:', hint: t('service_provider_form.redirect_uris_oidc_html') do %>
+      <% Array(service_provider.redirect_uris).sort.each do |uri| %>
+        <p class="portal-mono"><%= uri %></p>
+      <% end %>
+    <% end %>
+  <% else # SAML %>
+    <%= render 'detail', label: 'Additional Redirect URIs:', hint: t('service_provider_form.redirect_uris_saml_html') do %>
+      <% Array(service_provider.redirect_uris).sort.each do |uri| %>
+        <p class="portal-mono"><%= uri %></p>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render 'detail', label: 'Attribute bundle:', value: sp_attribute_bundle(service_provider), hint: t('service_provider_form.attribute_bundle_info_html') %>
+  <%= render 'detail', label: 'Accessible:', value: (service_provider.active? ? 'Yes' : 'No'), hint: I18n.t('service_provider_form.active') %>
+</dl>
 
 <% if current_user.logingov_staff? %>
-  <%= render partial: 'allow_prompt_login', locals: { service_provider: service_provider } %>
-  <hr>
-  <%= render partial: 'email_nameid_format_allowed', locals: { service_provider: service_provider } %>
-  <hr>
-<% elsif service_provider.allow_prompt_login? %>
-  <%= render partial: 'allow_prompt_login', locals: { service_provider: service_provider } %>
-  <hr>
-<% end %>
-
-<h2 class="margin-bottom-0"><label for="logo_file">Uploaded Logo:</label></h2>
-<% if service_provider.logo_file.attached? %>
-  <p class="font-mono-xs margin-top-0 margin-left-5" name="logo_file">
-    <%= image_tag url_for(service_provider.logo_file), height: "120px" %>
-  </p>
-<% else %>
-  <p class="font-mono-xs margin-top-0 margin-left-5" name="logo_file">
-    No file Uploaded
-  </p>
-<% end %>
-<hr>
-
-<% if service_provider.identity_protocol == 'saml' %>
-  <h2 class="margin-bottom-0">
-    <label for="acs_url">Assertion Consumer Service URL:</label>
-    <span class="font-mono-xs margin-left-5"><%= service_provider.acs_url %></span>
-  </h2>
-  <p class="text-italic"><%= t('service_provider_form.assertion_consumer_service_url_html') %></p>
-  <hr>
-
-  <h2 class="margin-bottom-0">
-    <label for="assertion_consumer_logout_service_url">Assertion Consumer Logout Service URL:</label>
-    <span class="font-mono-xs margin-left-5"><%= service_provider.assertion_consumer_logout_service_url %></span>
-  </h2>
-  <p class="text-italic"><%= t('service_provider_form.assertion_consumer_logout_service_url_html') %></p>
-  <hr>
-
-  <h2 class="margin-bottom-0">
-    <label for="assertion_consumer_logout_service_url">SP Initiated Login URL:</label>
-    <span class="font-mono-xs margin-left-5"><%= service_provider.sp_initiated_login_url %></span>
-  </h2>
-  <p class="text-italic"><%= t('service_provider_form.sp_initiated_login_url') %></p>
-  <hr>
-
-  <h2 class="margin-bottom-0">
-    <label for="block_encryption">SAML Assertion Encryption:</label>
-    <span class="font-mono-xs margin-left-5"><%= service_provider.block_encryption %></span>
-  </h2>
-  <p class="text-italic"><%= I18n.t('service_provider_form.saml_assertion_encryption') %></p>
-  <hr>
-
-  <h2 class="margin-bottom-0">
-    <label for="signed_response_message_requested">Signed Response Message Requested:</label>
-    <span class="font-mono-xs margin-left-5"><%= service_provider.signed_response_message_requested? ? 'Yes' : 'No' %></span>
-  </h2>
-  <p class="text-italic"><%= I18n.t('service_provider_form.signed_response_requested') %></p>
-  <hr>
-
-  <h2 class="margin-bottom-0">
-    <label for="return_to_sp_url">Return to App URL: </label>
-    <span class="font-mono-xs margin-left-5"><%= service_provider.return_to_sp_url %></span>
-  </h2>
-  <p class="text-italic"><%= t('service_provider_form.return_to_app_url_html') %></p>
-  <hr>
-<% end %>
-
-<h2>
-  <label>Public certificates:</label>
-</h2>
-
-<% service_provider.certificates.each do |certificate| %>
-  <%= render partial: 'certificate', locals: { certificate: certificate } %>
-<% end %>
-
-<hr>
-
-<h2 class="margin-bottom-0">
-  <label for="failure_to_proof_url">Failure to Proof URL: </label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.failure_to_proof_url %></span>
-</h2>
-<p class="text-italic"><%= I18n.t('service_provider_form.failure_to_proof_url') %></p>
-<hr>
-
-<% if policy(service_provider).edit_idv_follow_up? %>
-  <h2 class="margin-bottom-0">
-    <label for="post_idv_follow_up_url">Post IdV Follow-up URL: </label>
-    <span class="font-mono-xs margin-left-5"><%= service_provider.post_idv_follow_up_url %></span>
-  </h2>
-  <p class="text-italic"><%= I18n.t('service_provider_form.post_idv_follow_up_url') %></p>
-  <hr>
-<% end %>
-
-<h2 class="margin-bottom-0">
-  <label for="push_notification_url">Push Notification URL: </label>
-  <span class="font-mono-xs margin-left-5"><%= service_provider.push_notification_url %></span>
-</h2>
-<p class="text-italic"><%= t('service_provider_form.push_notification_url_html') %></p>
-<hr>
-
-<% if service_provider.oidc? %>
-  <h2 class="margin-bottom-0"><label for="uris">Redirect URIs:</label></h2>
-  <p class="text-italic"><%= t('service_provider_form.redirect_uris_oidc_html') %></p>
-  <div class="font-mono-xs margin-top-0 margin-left-5" name="uris">
-    <% Array(service_provider.redirect_uris).sort.each do |uri| %>
-      <p><%= uri %></p>
-    <% end %>
-  </div>
-<% else # SAML %>
-  <h2><label for="uris">Additional Redirect URIs:</label></h2>
-  <p class="text-italic"><%= t('service_provider_form.redirect_uris_saml_html') %></p>
-  <div class="font-mono-xs margin-top-0 margin-left-5" name="uris">
-    <% Array(service_provider.redirect_uris).sort.each do |uri| %>
-      <p><%= uri %></p>
-    <% end %>
-  </div>
-<% end %>
-<hr>
-
-<h2 class="margin-bottom-0">
-  <label for="attribute_bundle">Attribute bundle:</label>
-  <span class="font-mono-xs margin-left-5"><%= sp_attribute_bundle(service_provider) %></span>
-</h2>
-<p class="text-italic"><%= t('service_provider_form.attribute_bundle_info_html') %></p>
-<hr>
-
-<h2 class="margin-bottom-0">
-  <label for="active">Accessible:</label>
-  <span class="font-mono-xs"><%= service_provider.active? ? 'Yes' : 'No' %></span>
-</h2>
-<p class="text-italic"><%= I18n.t('service_provider_form.active') %></p>
-<hr>
-
-<% if current_user.logingov_staff? %>
-  <h2><label for="service_provider_yaml">Service Provider configuration as YAML</label></h2>
-  <%= render 'service_provider_yaml' %>
+  <section class="portal-section" aria-labelledby="service-provider-yaml-heading">
+    <h2 id="service-provider-yaml-heading">Service Provider configuration as YAML</h2>
+    <%= render 'service_provider_yaml' %>
+  </section>
 <% end %>
 
 <% if policy(current_user).above_readonly_role? %>
   <% unless service_provider.moved_to_prod? %>
-    <%= button_to t('forms.buttons.edit_service_provider'),
-      edit_service_provider_path(service_provider),
-      class: 'usa-button float-left',
-      method: :get %>
-    <% if policy(service_provider).destroy? %>
-      <%= button_to t('forms.buttons.delete_service_provider'),
-        service_provider_path(service_provider),
-        class: 'usa-button usa-button--outline float-left',
-        method: :delete, data: { confirm: t('forms.confirm_service_provider') } %>
-    <% end %>
+    <div class="portal-actions portal-actions--divided">
+      <%= button_to t('forms.buttons.edit_service_provider'),
+        edit_service_provider_path(service_provider),
+        class: 'usa-button',
+        method: :get %>
+      <% if policy(service_provider).destroy? %>
+        <%= button_to t('forms.buttons.delete_service_provider'),
+          service_provider_path(service_provider),
+          class: 'usa-button usa-button--danger',
+          method: :delete, data: { confirm: t('forms.confirm_service_provider') } %>
+      <% end %>
+    </div>
   <% end %>
 <% end %>
-
 
 <% if policy(PaperTrail::Version).can_view_papertrail? %>
   <%= render 'components/version_history', versions: @service_provider_versions %>

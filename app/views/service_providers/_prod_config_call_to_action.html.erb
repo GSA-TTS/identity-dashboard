@@ -1,23 +1,21 @@
-<div class="grid-container border-05 border-base-lightest radius-lg padding-bottom-2 margin-bottom-5">
-  <div class="display-flex flex-column flex-align-center">
-    <h2 class="font-sans-lg text-primary"><%= t('call_to_action.ready_to_deploy') %></h2>
-    <p class="margin-top-0"><%= t('call_to_action.review_changes') %></p>
-    <div class="grid-row"> 
-      <a class="usa-button usa-button--outline align-center usa-link usa-link--external text-primary text-no-underline margin-bottom-1" target="_blank" href="/documentation?destination=production"><%= t('call_to_action.read_process') %></a>
-      <% if IdentityConfig.store.use_zendesk_modal_form %>
-        <button class="usa-button align-center usa-dark-background margin-bottom-1" aria-controls="additional-data-modal" data-open-modal><%= t('call_to_action.submit_request') %></button>
-      <% else %>
-        <a class="usa-button align-center usa-dark-background usa-link usa-link--external text-no-underline margin-bottom-1" target="_blank" href="<%= ZendeskRequest.link_to_show_partners %>"><%= t('call_to_action.submit_request') %></a>
+<%= render NDS::CardComponent.new(class: 'portal-card portal-call-to-action') do %>
+  <h2><%= t('call_to_action.ready_to_deploy') %></h2>
+  <p><%= t('call_to_action.review_changes') %></p>
+  <div class="portal-actions">
+    <%= link_to '/documentation?destination=production', class: 'usa-button usa-button--secondary', target: '_blank', rel: 'noopener' do %>
+      <span><%= t('call_to_action.read_process') %></span>
+      <%= render NDS::IconComponent.new(icon: :external_link, size: 20) %>
+    <% end %>
+    <% if IdentityConfig.store.use_zendesk_modal_form %>
+      <button type="button" class="usa-button" aria-haspopup="dialog" aria-controls="additional-data-modal" data-open-modal="additional-data-modal"><%= t('call_to_action.submit_request') %></button>
+    <% else %>
+      <%= link_to ZendeskRequest.link_to_show_partners, class: 'usa-button', target: '_blank', rel: 'noopener' do %>
+        <span><%= t('call_to_action.submit_request') %></span>
+        <%= render NDS::IconComponent.new(icon: :external_link, size: 20) %>
       <% end %>
-    </div>
-    <div class="grid-row margin-top-1 usa-alert measure-5 usa-alert--warning">
-      <div class="usa-alert__body">
-        <p class="usa-alert__text margin-05">
-          <%= t('call_to_action.two_weeks') %>
-        </p>
-      </div>
-    </div>
+    <% end %>
   </div>
-</div>
+  <%= render NDS::AlertComponent.new(type: :warning, class: 'portal-notice').with_content(t('call_to_action.two_weeks')) %>
+<% end %>
 
 <%= render partial: 'prod_promotion_request_form' %>

@@ -1,4 +1,1 @@
-<h2>
-  <label for="email_nameid_format_allowed">Email NameID Format Allowed:</label>
-  <span class="font-mono-xs"><%= service_provider.email_nameid_format_allowed? %></span>
-</h2>
+<%= render 'detail', label: 'Email NameID Format Allowed:', value: service_provider.email_nameid_format_allowed?.to_s %>
