@@ -21,7 +21,7 @@ feature 'Footer' do
   end
 
   context 'links section' do
-    let(:section) { footer.find('.page-footer') }
+    let(:section) { footer }
 
     scenario 'should include GSA link' do
       gsa_link = section.find('[href="https://www.gsa.gov"]')
