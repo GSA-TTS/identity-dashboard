@@ -1,147 +1,85 @@
 <% content_for(:title, 'Analytics dashboard') %>
-<%= stylesheet_link_tag('highcharts_reports') %>
-<h1 class="margin-top-0">Reports</h1>
-<p class="usa-intro font-body-lg line-height-sans-4">Track usage, fraud signals, and more&mdash;Updated monthly</p>
-  <div class="grid-row grid-gap border-top-1px border-primary-light">
-    <div class="grid-col-fill">
-      <% if @error %>
-        <div class="usa-alert usa-alert--error margin-top-2">
-          <div class="usa-alert__body">
-            <p class="usa-alert__text"><%= @error %></p>
-          </div>
-        </div>
+<h1 class="portal-title">Reports</h1>
+<p class="portal-lead">Track usage, fraud signals, and more&mdash;Updated monthly</p>
+
+<% if @error %>
+  <%= render NDS::AlertComponent.new(type: :error).with_content(@error) %>
+<% end %>
+
+<section id="filter" aria-label="Choose a report">
+  <%= simple_form_for(@analytic, url: analytics_path, html: { class: 'portal-form portal-form--wide' }) do |form| %>
+    <%= render 'report_selector', form: form %>
+    <div class="portal-actions">
+      <%= form.submit 'View report', class: 'usa-button' %>
+      <% if @graphs_ready %>
+        <%= link_to 'Export report as CSV',
+              analytics_path(uuid: @analytic.uuid, date: @analytic.date, format: 'csv'),
+              class: 'usa-button usa-button--secondary',
+              id: 'download-csv' %>
       <% end %>
-      <section id="filter">
-          <%= simple_form_for(@analytic, url: analytics_path, html: { class: 'margin-bottom-2' }) do |form| %>
-           <%= render 'report_selector', form: form %>
-           <div class="grid-row margin-y-1">
-              <%= form.submit 'View report', class: 'usa-button margin-y-2 margin-right-0 mobile-lg:margin-right-1' %>
-              <% if @graphs_ready %>
-                <a
-                  href="<%= analytics_path(
-                    uuid: @analytic.uuid,
-                    date: @analytic.date,
-                    format: 'csv'
-                  ) %>"
-                  class="usa-button usa-button--outline margin-bottom-2 margin-right-0 mobile-lg:margin-right-0 margin-top-2"
-                  id="download-csv">
-                  Export report as CSV
-                </a>
-              <% end %>
-            </div>
-            <% end %>
-      </section>
     </div>
-  </div>
+  <% end %>
+</section>
+
 <% if @graphs_ready %>
-  <div class="grid-row grid-gap">
-    <div class="grid-col-fill border-bottom-1px border-primary-light">
-        <h2>
-          Issuer: <span class="bg-primary-lighter padding-05 font-mono-lg"><%= @analytic.config.issuer %></span>
-        </h2>
-        <h3 class="margin-bottom-0 margin-top-neg-1 padding-bottom-1 text-base-dark">
-          Date range: <%= selected_date_range(@analytic.date) %>
-        </h3>
-    </div>
+  <section class="portal-section" aria-labelledby="report-heading">
+    <h2 id="report-heading" class="portal-heading">
+      Issuer: <span class="portal-mono portal-issuer"><%= @analytic.config.issuer %></span>
+    </h2>
+    <p class="portal-lead">Date range: <%= selected_date_range(@analytic.date) %></p>
+  </section>
+
+  <%= render NDS::AlertComponent.new(type: :info).with_content(t('reports.info_alert')) %>
+
+  <div class="portal-data-summary-grid">
+    <%= render 'summary_tile', title: 'Active Users', description: 'Unique users successfully accessing your service.',
+               value: data_unavailable_wrapper(@reports.usage.total, &method(:number_with_delimiter)) %>
+    <%= render 'summary_tile', title: 'Blocked Users', description: 'Unique users blocked due to suspected fraud signals.',
+               value: data_unavailable_wrapper(@reports.fraud.total, &method(:number_with_delimiter)) %>
   </div>
-  <div class="usa-alert usa-alert--info">
-    <div class="usa-alert__body">
-      <p class="usa-alert__text"><%= t('reports.info_alert') %></p>
-    </div>
-  </div>
-  <div class="grid-row grid-gap tablet-lg:margin-bottom-2"> 
-    <div class="tablet-lg:grid-col-6 margin-top-2">
-      <div class="data-summary padding-x-1 padding-y-05">
-        <p class="data-summary__title">Active Users</p>
-        <p class="data-summary__number"><%= data_unavailable_wrapper(@reports.usage.total, &method(:number_with_delimiter)) %></p>
-        <p class="data-summary__description">Unique users successfully accessing your service.</p>
-      </div>
-     </div>
-     <div class="tablet-lg:grid-col-6 margin-top-2">
-      <div class="data-summary padding-x-1 padding-y-05">
-        <p class="data-summary__title">Blocked Users</p>
-        <p class="data-summary__number"><%= data_unavailable_wrapper(@reports.fraud.total, &method(:number_with_delimiter)) %></p>
-        <p class="data-summary__description">Unique users blocked due to suspected fraud signals.</p>
-      </div>
-    </div>
-  </div>
+
   <% tab_component = TabComponent.new.add_tab(title: 'Usage', id: 'usage') do %>
     <% capture do %>
-      <div class="grid-row grid-gap padding-x-1">
-        <div class="tablet-lg:grid-col-6 margin-top-2">
-          <%= render(ChartComponent.new(**@reports.usage.overall_chart)) %>
-        </div>
-        <div class="tablet-lg:grid-col-6 margin-top-2">
-          <%= render(ChartComponent.new(**@reports.usage.idv_chart)) %>
-        </div>
+      <div class="portal-chart-grid">
+        <%= render(ChartComponent.new(**@reports.usage.overall_chart)) %>
+        <%= render(ChartComponent.new(**@reports.usage.idv_chart)) %>
       </div>
-      <div class="grid-row grid-gap padding-x-1 margin-2">
-        <div class="tablet-lg:grid-col-6">
-          <div class="data-summary padding-x-1 padding-y-05">
-            <p class="data-summary__title">Successful authentications</p>
-            <p class="data-summary__number"><%= data_unavailable_wrapper(@reports.usage.all_authentications, &method(:number_with_delimiter)) %></p>
-            <p class="data-summary__description">Total times users signed in through Login.gov.</p>
-          </div>
-        </div>
+      <div class="portal-data-summary-grid">
+        <%= render 'summary_tile', title: 'Successful authentications', description: 'Total times users signed in through Login.gov.',
+                   value: data_unavailable_wrapper(@reports.usage.all_authentications, &method(:number_with_delimiter)) %>
       </div>
     <% end %>
   <% end %>
   <% tab_component.add_tab(title: 'Fraud Prevention', id: 'fraud-prevention') do %>
     <% capture do %>
-      <div class="padding-x-1 margin-top-2">
+      <div class="portal-stack">
         <%= render(ChartComponent.new(**@reports.fraud.chart)) %>
-      </div>
-      <div class="padding-x-1 margin-top-2">
         <%= render(ChartComponent.new(**@reports.fraud.review_queue_chart)) %>
       </div>
     <% end %>
   <% end %>
-  <% tab_component.add_tab(title: 'Authentication', id:'authentication') do %>
+  <% tab_component.add_tab(title: 'Authentication', id: 'authentication') do %>
     <% capture do %>
-      <div class="grid-row grid-gap padding-x-1">
-        <div class="tablet-lg:grid-col-6 margin-top-2">
-          <div class="data-summary padding-x-1 padding-y-05">
-            <p class="data-summary__title">Account Creation Success Rate</p>
-            <p class="data-summary__number"><%=
-                data_unavailable_wrapper(@reports.authentication.account_creation_success_rate) do |n|
-                  number_to_percentage(n, precision: 1)
-                end
-              %></p>
-            <p class="data-summary__description">Percentage of successful new accounts out of total attempts, controlling for fraud and abandonment.</p>
-          </div>
-        </div>
-        <div class="tablet-lg:grid-col-6 margin-top-2">
-          <div class="data-summary padding-x-1 padding-y-05">
-            <p class="data-summary__title">Authentication Success Rate</p>
-            <p class="data-summary__number"><%=
-                data_unavailable_wrapper(@reports.authentication.success_rate) do |n|
-                  number_to_percentage(n, precision: 1)
-                end
-              %></p>
-            <p class="data-summary__description">Percentage of successful sign-ins out of total attempts excluding where users were already signed in.</p>
-          </div>
-        </div>
+      <div class="portal-data-summary-grid">
+        <%= render 'summary_tile', title: 'Account Creation Success Rate',
+                   description: 'Percentage of successful new accounts out of total attempts, controlling for fraud and abandonment.',
+                   value: data_unavailable_wrapper(@reports.authentication.account_creation_success_rate) { |n| number_to_percentage(n, precision: 1) } %>
+        <%= render 'summary_tile', title: 'Authentication Success Rate',
+                   description: 'Percentage of successful sign-ins out of total attempts excluding where users were already signed in.',
+                   value: data_unavailable_wrapper(@reports.authentication.success_rate) { |n| number_to_percentage(n, precision: 1) } %>
       </div>
-      <div class="padding-x-1 margin-top-2">
+      <div class="portal-stack">
         <%= render(ChartComponent.new(**@reports.authentication.device_type_chart)) %>
-      </div>
-      <div class="padding-x-1 margin-top-2">
         <%= render(ChartComponent.new(**@reports.authentication.mfa_chart)) %>
       </div>
     <% end # capture %>
   <% end # add_tab %>
   <% tab_component.add_tab(title: 'Identity Verification', id: 'idv') do %>
     <% capture do %>
-      <div class="padding-x-1 margin-top-2">
+      <div class="portal-stack">
         <%= render(ChartComponent.new(**@reports.idv.proofing_success_chart)) %>
-      </div>
-      <div class="padding-x-1 margin-top-2">
         <%= render(ChartComponent.new(**@reports.idv.access_path_chart)) %>
-      </div>
-      <div class="padding-x-1 margin-top-2">
         <%= render(ChartComponent.new(**@reports.idv.channels_chart)) %>
-      </div>
-      <div class="padding-x-1 margin-top-2">
         <%= render(ChartComponent.new(**@reports.idv.friction_chart)) %>
       </div>
     <% end # capture %>
