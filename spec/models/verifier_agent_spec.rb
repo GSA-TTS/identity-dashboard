@@ -40,6 +40,19 @@ describe VerifierAgent do
     expect(build(:verifier_agent, team:, expires_at: 1.year.from_now)).to be_valid
   end
 
+  it 'needs an assessment passed within the last year' do
+    expect(build(:verifier_agent, team:, trained_on: nil)).to_not be_valid
+    expect(build(:verifier_agent, team:, trained_on: 1.day.from_now)).to_not be_valid
+    expect(build(:verifier_agent, team:, trained_on: 366.days.ago)).to_not be_valid
+    expect(build(:verifier_agent, team:, trained_on: 365.days.ago)).to be_valid
+  end
+
+  it 'knows when training lapsed' do
+    agent = create(:verifier_agent, team:)
+    expect(agent).to_not be_training_expired
+    travel_to(agent.trained_until + 1.day) { expect(agent).to be_training_expired }
+  end
+
   it 'lists only unexpired agents as active' do
     active = create(:verifier_agent, team:)
     expired = create(:verifier_agent, team:)
@@ -50,7 +63,9 @@ describe VerifierAgent do
 
   it 'pushes only what the IdP needs' do
     agent = create(:verifier_agent, team:, login_uuid: nil)
-    expect(agent.to_push.keys).to eq(%i[id name email login_uuid location_id expires_at])
+    expect(agent.to_push.keys).to eq(
+      %i[id name email login_uuid location_id expires_at trained_on],
+    )
     expect(agent.to_push[:id]).to eq(agent.uuid)
     expect(agent.to_push[:login_uuid]).to be_nil
   end

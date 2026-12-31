@@ -12,6 +12,7 @@ describe 'Teams::VerifierAgents' do
         email: 'Verifier@Agency.Example.gov',
         location_id: 'LOC-0042',
         expires_on: 30.days.from_now.to_date.iso8601,
+        trained_on: 7.days.ago.to_date.iso8601,
       },
     }
   end
@@ -60,6 +61,48 @@ params: { verifier_agent: { name: '', expires_on: 'x' } }
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('Check the verifier details')
       expect(a_request(:put, url)).to_not have_been_made
+    end
+
+    it 'refuses an assessment more than a year old' do
+      login_as(partner_admin)
+      params[:verifier_agent][:trained_on] = 2.years.ago.to_date.iso8601
+
+      post(team_verifier_agents_path(team), params:)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('passed the assessment must be within the last year')
+      expect(a_request(:put, url)).to_not have_been_made
+    end
+
+    it 'records a new assessment for a verifier whose training lapsed, and nothing else' do
+      agent = create(:verifier_agent, team:)
+      agent.update_column(:trained_on, 2.years.ago.to_date) # rubocop:disable Rails/SkipsModelValidations
+      today = Time.zone.today.iso8601
+      login_as(partner_admin)
+
+      get team_verifier_agents_path(team)
+      expect(response.body).to include('Training out of date')
+      get edit_team_verifier_agent_path(team, agent.uuid)
+      expect(response.body).to include('Save assessment date')
+
+      patch team_verifier_agent_path(team, agent.uuid),
+            params: { verifier_agent: { trained_on: today, location_id: 'LOC-9999' } }
+
+      expect(response).to redirect_to(team_verifier_agents_path(team))
+      expect(agent.reload.trained_on).to eq(Time.zone.today)
+      expect(agent.location_id).to eq('LOC-0001')
+      expect(a_request(:put, url).with(body: /"trained_on":"#{today}"/)).to have_been_made.once
+    end
+
+    it 'does not let a developer record an assessment' do
+      agent = create(:verifier_agent, team:)
+      login_as(partner_developer)
+
+      patch team_verifier_agent_path(team, agent.uuid),
+            params: { verifier_agent: { trained_on: Time.zone.today.iso8601 } }
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(agent.reload.trained_on).to_not eq(Time.zone.today)
     end
 
     it 'removes a verifier and pushes the roster at once' do

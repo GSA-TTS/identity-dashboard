@@ -21,6 +21,7 @@
         <th scope="col"><%= t('teams.verifier_agents.fields.account') %></th>
         <th scope="col"><%= t('teams.verifier_agents.fields.location_id') %></th>
         <th scope="col"><%= t('teams.verifier_agents.fields.expires') %></th>
+        <th scope="col"><%= t('teams.verifier_agents.fields.trained_until') %></th>
         <th scope="col"><%= t('teams.verifier_agents.fields.status') %></th>
         <% if can_manage? %>
           <th scope="col"><%= t('teams.verifier_agents.fields.actions') %></th>
@@ -34,9 +35,12 @@
           <td data-label="<%= t('teams.verifier_agents.fields.account') %>"><%= agent.email || agent.login_uuid %></td>
           <td data-label="<%= t('teams.verifier_agents.fields.location_id') %>"><%= agent.location_id %></td>
           <td data-label="<%= t('teams.verifier_agents.fields.expires') %>"><%= agent.expires_at.to_date.iso8601 %></td>
+          <td data-label="<%= t('teams.verifier_agents.fields.trained_until') %>"><%= agent.trained_until.iso8601 %></td>
           <td data-label="<%= t('teams.verifier_agents.fields.status') %>">
             <% if agent.expired? %>
               <span class="usa-tag bg-base"><%= t('teams.verifier_agents.status.expired') %></span>
+            <% elsif agent.training_expired? %>
+              <span class="usa-tag bg-secondary-dark"><%= t('teams.verifier_agents.status.training_expired') %></span>
             <% elsif agent.linked %>
               <span class="usa-tag bg-success-dark"><%= t('teams.verifier_agents.status.linked') %></span>
             <% elsif agent.pushed_at %>
@@ -47,6 +51,10 @@
           </td>
           <% if can_manage? %>
             <td data-label="<%= t('teams.verifier_agents.fields.actions') %>">
+              <%= link_to t('teams.verifier_agents.edit.link'),
+                          edit_team_verifier_agent_path(@team, agent.uuid),
+                          class: 'usa-link margin-right-2',
+                          'aria-label': t('teams.verifier_agents.edit.link_label', name: agent.name) %>
               <%= link_to t('teams.verifier_agents.remove.link'),
                           team_verifier_agent_remove_confirm_path(@team, agent.uuid),
                           class: 'usa-link',

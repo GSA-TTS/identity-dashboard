@@ -33,6 +33,26 @@ module Teams
       end
     end
 
+    # The one thing that changes on a verifier is their yearly assessment. Anything
+    # else is a new authorization: remove them and add them again.
+    def edit
+      @verifier_agent = find_agent
+      render_not_found unless @verifier_agent
+    end
+
+    def update
+      @verifier_agent = find_agent
+      return render_not_found unless @verifier_agent
+
+      @verifier_agent.trained_on = parse_date(params.dig(:verifier_agent, :trained_on))&.to_date
+      if @verifier_agent.save
+        log.verifier_agent_updated(changes: changes_to_log(@verifier_agent))
+        push_and_redirect(t('.success', name: @verifier_agent.name))
+      else
+        render :edit, status: :unprocessable_content
+      end
+    end
+
     def remove_confirm
       @verifier_agent = find_agent
       render_not_found unless @verifier_agent
@@ -89,8 +109,9 @@ module Teams
 
     def verifier_agent_params
       permitted = params.require(:verifier_agent).permit(:name, :email, :login_uuid, :location_id,
-  :expires_on)
+  :expires_on, :trained_on)
       expires_on = permitted.delete(:expires_on)
+      permitted[:trained_on] = parse_date(permitted[:trained_on])&.to_date
       permitted[:expires_at] = parse_date(expires_on)&.end_of_day
       permitted
     end

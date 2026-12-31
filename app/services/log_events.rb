@@ -172,6 +172,13 @@ module LogEvents
     track_event('partner_portal_verifier_agent_destroyed', changes:)
   end
 
+  # Log when a team records a new training assessment for an employee authorized to
+  # verify people in person
+  # @param [Hash] changes The changes to log
+  def verifier_agent_updated(changes:)
+    track_event('partner_portal_verifier_agent_updated', changes:)
+  end
+
   # Log when a user clicks the back button
   # @param step_name [String] Name of step that back button was pressed on
   def wizard_back_pressed(step_name:)

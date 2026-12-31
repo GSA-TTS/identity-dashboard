@@ -22,6 +22,9 @@ en:
               too_far: must be no more than one year from today
             login_uuid:
               invalid: is not a valid UUID
+            trained_on:
+              in_future: must not be after today
+              too_old: must be within the last year
     attributes:
       verifier_agent:
         name: Full name
@@ -29,3 +32,4 @@ en:
         login_uuid: Login.gov account UUID
         location_id: Location ID
         expires_at: Authorized until
+        trained_on: Date they passed the assessment

@@ -10,6 +10,7 @@ class CreateVerifierAgents < ActiveRecord::Migration[8.0]
       t.string :login_uuid
       t.string :location_id, null: false
       t.datetime :expires_at, null: false
+      t.date :trained_on, null: false
       t.references :created_by, foreign_key: { to_table: :users }
       t.boolean :linked
       t.datetime :pushed_at

@@ -189,6 +189,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_31_120000) do
     t.string "login_uuid"
     t.string "location_id", null: false
     t.datetime "expires_at", null: false
+    t.date "trained_on", null: false
     t.bigint "created_by_id"
     t.boolean "linked"
     t.datetime "pushed_at"

@@ -25,7 +25,7 @@ Rails.application.routes.draw do
       resources :users
       get '/verifier_agents/:id/remove_confirm', to: 'verifier_agents#remove_confirm',
                                                  as: :verifier_agent_remove_confirm
-      resources :verifier_agents, only: %i[index new create destroy]
+      resources :verifier_agents, only: %i[index new create edit update destroy]
     end
   end
 
