@@ -1,0 +1,14 @@
+<header class="portal-header">
+  <%= render 'layouts/brand' %>
+
+  <div class="portal-header__account">
+    <span class="portal-header__email">
+      <span class="usa-sr-only"><%= t('nds.header.account_menu') %>:</span>
+      <%= current_user.email %>
+    </span>
+    <%= link_to destroy_user_session_path, class: 'usa-button usa-button--secondary usa-button--sm' do %>
+      <%= render NDS::IconComponent.new(icon: :log_out, size: 20) %>
+      <span><%= t('links.sign_out') %></span>
+    <% end %>
+  </div>
+</header>

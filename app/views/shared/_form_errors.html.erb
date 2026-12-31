@@ -1,0 +1,11 @@
+<%# A summary of the form's problems above the fields. Each field also shows its own inline error.
+    locals: form (SimpleForm builder), message (optional String) %>
+<% if form.object.respond_to?(:errors) && form.object.errors.any? %>
+  <%= render NDS::AlertComponent.new(type: :error, title: local_assigns[:message] || t('nds.form.error_summary'), text_tag: :div, id: 'form-error-summary', tabindex: -1, data: { focus_on_load: '' }) do %>
+    <ul class="usa-list">
+      <% form.object.errors.each do |error| %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

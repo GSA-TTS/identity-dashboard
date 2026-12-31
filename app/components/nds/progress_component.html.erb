@@ -1,0 +1,28 @@
+<%= tag.div(**tag_options.except(:class), class: css_class) do %>
+  <p class="usa-sr-only"><%= t('nds.progress.step_of', current: current_step + 1, total: steps.size) %></p>
+  <div class="progress__scroll">
+    <%= tag.ol(class: 'progress__stepper', aria: { label: label }) do %>
+      <% steps.each_with_index do |step_label, index| %>
+        <li>
+          <%= tag.div(**step_options(index)) do %>
+            <span class="progress__step-surface">
+              <% if completed?(index) %>
+                <span class="progress__step-check usa-icon">
+                  <%= render NDS::IconComponent.new(icon: :check, size: 16) %>
+                </span>
+              <% elsif current?(index) %>
+                <svg class="progress__ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <circle cx="50" cy="50" r="45"></circle>
+                </svg>
+              <% end %>
+              <span class="progress__step-label"><%= step_label %></span>
+              <% if (status = status_text(index)) %>
+                <span class="usa-sr-only"><%= status %></span>
+              <% end %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

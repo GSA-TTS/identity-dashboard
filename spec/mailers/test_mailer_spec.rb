@@ -50,7 +50,7 @@ RSpec.describe TestMailer do
     html = mail.html_part.body.to_s
 
     expect(html).to include('<style type="text/css">')
-    expect(html).to include('background-color: #ebf3fa')
+    expect(html).to include('background-color: #f5f9fc')
     expect(html).to include('.portal-name')
     expect(html).to include('.environment-badge')
     expect(html).to include('.summary-lead')

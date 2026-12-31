@@ -1,13 +1,10 @@
 <% content_for :content do %>
-  <div>
-    <%= render partial: 'components/step_progress',
-          locals: {
-            steps: ServiceConfigWizardController::STEPS,
-            current_step_index: ServiceConfigWizardController::STEPS.find_index(step),
-            localization_base: 'service_provider_form.wizard_steps'
-          }
-    %>
-  </div>
+  <%= render partial: 'components/step_progress',
+        locals: {
+          steps: ServiceConfigWizardController::STEPS,
+          current_step_index: ServiceConfigWizardController::STEPS.find_index(step),
+          localization_base: 'service_provider_form.wizard_steps'
+        } %>
   <section class="wizard-container">
     <%= yield %>
   </section>

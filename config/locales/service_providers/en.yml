@@ -28,6 +28,9 @@ en:
     app_name_html: "The name of your application as it appears in the signed <a href='/documentation?destination=production/#confirm-interagency-agreement-iaa' target='_blank' class='usa-link usa-link--external'>Inter-Agency Agreement (IAA)</a> with Login.gov. Ex: DHS-CSP"
     app_name_guided_html: The application name listed in your signed <a href='/documentation?destination=production/#confirm-interagency-agreement-iaa' target='_blank' class='usa-link usa-link--external'>Inter-Agency Agreement (IAA)</a> with Login.gov. Ask your Login.gov Account Manager if you aren't sure what this is.
     friendly_name: "The name of your app that will be displayed to users when logging in. Example: DHS Customer Service Portal"
+    current_logo_alt: Your current logo
+    app_name_example: 'Example: DHS-CSP.'
+    friendly_name_example: 'Example: DHS Customer Service Portal.'
     friendly_name_guided: The name displayed to users when they arrive at the Login.gov sign in page from your application
     description: A description of the configuration (may be helpful for your colleagues).
     description_guided: This is only visible to members of your team in the portal. It is helpful to further describe the team's applications. For example, if this is intended for testing, you could put "Testing Environment Configuration" so you can distinguish the environments for your configurations.

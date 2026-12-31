@@ -1,18 +1,14 @@
 <% unless flash.empty? %>
-  <div class="margin-bottom-2 grid-container">
+  <div class="portal-alerts">
     <% flash.each do |name, msg| %>
-      <% if msg.is_a?(String) %>
-        <% alert_name = name == 'notice' ? 'info' : name %>
-        <%# TODO: remove `measure-3` when Wizard is live %>
-        <div class="usa-alert measure-3 usa-alert--<%= alert_name %>" >
-          <div class="usa-alert__body">
-            <% if !msg.match('</') %>
-              <p class="usa-alert__text"><%= sanitize(msg) %></p>
-            <% else %>
-              <%= sanitize(msg) %>
-            <% end %>
-          </div>
-        </div>
+      <% next unless msg.is_a?(String) %>
+      <% type = name.to_s == 'notice' ? :info : name.to_sym %>
+      <% type = :info unless NDS::AlertComponent::MODIFIERS.key?(type) %>
+      <% focus = type == :error ? { tabindex: -1, data: { focus_on_load: '' } } : {} %>
+      <% if msg.include?('</') %>
+        <%= render NDS::AlertComponent.new(type:, wrap_text: false, **focus).with_content(sanitize(msg)) %>
+      <% else %>
+        <%= render NDS::AlertComponent.new(type:, **focus).with_content(msg) %>
       <% end %>
     <% end %>
   </div>

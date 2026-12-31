@@ -10,11 +10,7 @@ feature 'Footer' do
   end
 
   context 'main section' do
-    let(:section) { footer.find('.footer-navigation') }
-
-    scenario 'should include the Login.gov logo' do
-      expect(section).to have_css('[alt="Login.gov logo"]')
-    end
+    let(:section) { footer.find('.portal-footer__links') }
 
     scenario 'should include system status link' do
       status_link = section.find('[href="https://status.login.gov"]')
@@ -25,7 +21,7 @@ feature 'Footer' do
   end
 
   context 'links section' do
-    let(:section) { footer.find('.footer__signed-in') }
+    let(:section) { footer.find('.page-footer') }
 
     scenario 'should include GSA link' do
       gsa_link = section.find('[href="https://www.gsa.gov"]')

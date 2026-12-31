@@ -1,0 +1,6 @@
+<%# The Login.gov logo, product name and environment badge. %>
+<%= link_to root_path, class: 'portal-brand', aria: { label: "Login.gov #{portal_product_name}, home" } do %>
+  <%= render NDS::InlineSvgComponent.new(asset: 'login-gov-logo.svg', class: 'portal-brand__logo', width: 155, height: 21) %>
+  <span class="portal-brand__name">Partner Portal</span>
+  <%= render NDS::BadgeComponent.new(variant: IdentityConfig.store.prod_like_env ? :primary : :tertiary, class: 'portal-brand__env').with_content(IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox') %>
+<% end %>

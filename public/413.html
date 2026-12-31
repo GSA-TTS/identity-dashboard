@@ -5,13 +5,17 @@
   <title>Request Too Large (413) | Login.gov Partner Portal</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <link rel="stylesheet" href="/error.css">
 </head>
 
 <body>
   <div class="site-wrapper">
     <header class="masthead">
-      <img src="/login-gov-logo.svg" alt="Login.gov" width="150" height="41">
+      <picture>
+        <source srcset="/login-gov-logo-reverse.svg" media="(prefers-color-scheme: dark)">
+        <img src="/login-gov-logo.svg" alt="Login.gov" width="152" height="21">
+      </picture>
     </header>
     <main class="cover">
       <h1>Request too large</h1>

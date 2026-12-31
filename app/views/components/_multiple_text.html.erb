@@ -7,13 +7,16 @@
 %>
 <%= text_field_tag "wizard_step[#{db_fieldname}][]",
                    value,
-                   id: "",
+                   id: '',
                    class: 'usa-input',
                    multiple: 'multiple',
                    disabled:,
-                   aria: { labelledby: fieldname.gsub('.','_') } %>
+                   aria: { labelledby: fieldname.gsub('.', '_') } %>
 <% @model.errors[db_fieldname].each do |error| %>
   <% if Regexp.new("\\A#{value} ") =~ error %>
-    <p class="usa-error-message"><%= error %></p>
+    <p class="usa-error-message">
+      <%= render NDS::IconComponent.new(icon: :error, size: 20) %>
+      <span><%= error %></span>
+    </p>
   <% end %>
 <% end %>

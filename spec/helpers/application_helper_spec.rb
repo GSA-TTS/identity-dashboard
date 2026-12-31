@@ -9,9 +9,10 @@ RSpec.describe ApplicationHelper do
     end
 
     describe 'it is the current page' do
-      it 'returns the passed in classes along with usa-current' do
+      it 'marks the link as the current page' do
         result = navigation_link_to('Current', '/current')
-        link = '<a class="usa-current usa-nav__link" href="/current">Current</a>'
+        link = '<a class="account-nav__link account-nav__link--current" ' \
+               'aria-current="page" href="/current">Current</a>'
 
         expect(result).to eq link
       end
@@ -20,9 +21,9 @@ RSpec.describe ApplicationHelper do
     describe 'it is not the current page' do
       let(:current_page) { false }
 
-      it 'returns just the passed in classes' do
+      it 'returns a plain navigation link' do
         result = navigation_link_to('Current', '/current')
-        link = '<a class="usa-nav__link" href="/current">Current</a>'
+        link = '<a class="account-nav__link" href="/current">Current</a>'
 
         expect(result).to eq link
       end
@@ -39,7 +40,7 @@ RSpec.describe ApplicationHelper do
     it 'provides a full h1 with class' do
       heading = page_heading('words')
 
-      expect(heading).to eq('<h1 class="usa-display">words</h1>')
+      expect(heading).to eq('<h1 class="portal-title">words</h1>')
     end
   end
 end

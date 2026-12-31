@@ -3,11 +3,9 @@
     <p class="data-graph__title">
       <span class="data-graph__headline"><%= options[:title] %></span>
     </p>
-    <p class="padding-bottom-2"><%= options[:library][:subtitle][:text] %></p>
-    <div class="grid-row flex-row bg-primary-lightest chart-sized maxw-full">
-      <div class="flex-fill flex-align-self-center text-center">
-        <%= t('reports.errors.unavailable_data') %>
-      </div>
+    <p><%= options[:library][:subtitle][:text] %></p>
+    <div class="portal-chart-empty chart-sized">
+      <p><%= t('reports.errors.unavailable_data') %></p>
     </div>
   <% else %>
     <%# Chartkick needs to keep track of a unique ID sequence, so it needs to be called from

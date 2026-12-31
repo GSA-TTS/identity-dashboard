@@ -1,0 +1,33 @@
+<section class="official-banner" aria-label="<%= t('nds.banner.landmark_label') %>">
+  <div class="official-banner__content">
+    <%= render NDS::InlineSvgComponent.new(asset: 'america-gov-mark.svg', class: 'official-banner__flag', width: 16, height: 9) %>
+    <p class="official-banner__text"><%= t('nds.banner.official_site') %></p>
+    <button
+      type="button"
+      class="official-banner__how"
+      aria-label="<%= t('nds.banner.how') %>"
+      aria-haspopup="dialog"
+      aria-controls="<%= dialog_id %>"
+    >
+      <%= render NDS::IconComponent.new(icon: :info, size: 16) %>
+    </button>
+  </div>
+</section>
+
+<%= render NDS::ModalComponent.new(id: dialog_id, title: t('nds.banner.modal_title'), dialog_class: 'official-banner-modal') do %>
+  <div class="official-banner-modal__item">
+    <div class="official-banner-modal__header">
+      <%= render NDS::IconComponent.new(icon: :authority, size: 24) %>
+      <h3 class="official-banner-modal__heading"><%= t('nds.banner.gov_heading') %></h3>
+    </div>
+    <p class="modal__description"><%= t('nds.banner.gov_description_html') %></p>
+  </div>
+  <hr class="official-banner-modal__rule">
+  <div class="official-banner-modal__item">
+    <div class="official-banner-modal__header">
+      <%= render NDS::IconComponent.new(icon: :lock, size: 24) %>
+      <h3 class="official-banner-modal__heading"><%= t('nds.banner.secure_heading') %></h3>
+    </div>
+    <p class="modal__description"><%= t('nds.banner.secure_description_html') %></p>
+  </div>
+<% end %>

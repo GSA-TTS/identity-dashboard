@@ -1,21 +1,21 @@
-<fieldset class="<%= "wizard-field #{input_type} wizard_step_#{html_key}" %>" >
-  <% if input_type != 'multi-text' %>
-    <legend class="usa-sr-only" id="<%= html_key %>">
-      <%= helpers.accessible_label(form, t("simple_form.labels.service_provider.#{label_translation_key}"), model_method) %>
-    </legend>
-  <% end %>
-  <div class="usa-label__group">
-    <label class="<%= "usa-label #{input_type} #{required_class}" %>" <%= input_type != 'multi-text' ? 'aria-hidden=true' : "id=#{html_key}" %>>
-      <%= t("simple_form.labels.service_provider.#{label_translation_key}") %>
-      <% if required %>
-        <%= t('simple_form.required.html') %>
-      <% end %>
-    </label>
+<fieldset class="<%= "wizard-field #{input_type} wizard_step_#{html_key}" %>"<%= " aria-describedby=#{html_key}-description".html_safe if description? %>>
+  <div class="wizard-field__guidance">
+    <% if input_type == 'multi-text' %>
+      <p class="usa-label <%= required_class %>" id="<%= html_key %>">
+        <%= t("simple_form.labels.service_provider.#{label_translation_key}") %>
+        <% if required %><%= t('simple_form.required.html') %><% else %><span class="portal-optional">(optional)</span><% end %>
+      </p>
+    <% else %>
+      <legend class="usa-label <%= required_class %>" id="<%= html_key %>">
+        <%= helpers.accessible_label(form, t("simple_form.labels.service_provider.#{label_translation_key}"), model_method) %>
+        <% if required %><%= t('simple_form.required.html') %><% end %>
+      </legend>
+    <% end %>
     <% if description? %>
-      <%= form.hint t("service_provider_form.#{description_key}") %>
+      <%= content_tag :p, t("service_provider_form.#{description_key}"), class: 'usa-hint', id: "#{html_key}-description" %>
     <% end %>
   </div>
-  <div class="usa-input__container">
+  <div class="wizard-field__control">
     <% if input_type == 'radio' %>
       <%= render partial: 'components/radio_collection', locals: {
         form: form,
@@ -35,22 +35,26 @@
         inputs: inputs,
       } %>
     <% elsif input_type == 'multi-text' %>
-      <% text_list.each do |value| %>
-        <%= render partial: 'components/multiple_text', locals: {
-          form: form,
-          disabled:,
-          fieldname: param_name,
-          db_fieldname: model_method,
-          value: value,
-        } %>
-      <% end %>
+      <div class="portal-multi-text">
+        <% text_list.each do |value| %>
+          <%= render partial: 'components/multiple_text', locals: {
+            form: form,
+            disabled:,
+            fieldname: param_name,
+            db_fieldname: model_method,
+            value: value,
+          } %>
+        <% end %>
+      </div>
       <% if form.object.errors.added?(model_method, :blank) %>
-        <p class="usa-error-message"><%= form.object.errors[model_method].to_sentence %></p>
+        <p class="usa-error-message">
+          <%= render NDS::IconComponent.new(icon: :error, size: 20) %>
+          <span><%= form.object.errors[model_method].to_sentence %></span>
+        </p>
       <% end %>
-      <button type="button"
-              id="add-redirect-uri-input"
-              class="usa-button usa-button--unstyled">
-        Add another URI
+      <button type="button" id="add-redirect-uri-input" class="usa-button usa-button--tertiary usa-button--md">
+        <%= render NDS::IconComponent.new(icon: :plus, size: 20) %>
+        <span>Add another URI</span>
       </button>
     <% end %>
   </div>

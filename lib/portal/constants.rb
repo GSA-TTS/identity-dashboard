@@ -4,12 +4,12 @@ module Portal
   module Constants
     LANDING_CARDS = [
       {
-        icon: 'groups',
+        icon: 'users',
         title: 'home.cards.rbac.title',
         body: 'home.cards.rbac.body',
       },
       {
-        icon: 'add_circle_outline',
+        icon: 'plus',
         title: 'home.cards.new.title',
         body: 'home.cards.new.body',
       },
@@ -29,7 +29,7 @@ module Portal
         body: 'home.cards.view.body',
       },
       {
-        icon: 'bug_report',
+        icon: 'warning',
         title: 'home.cards.saml.title',
         body: 'home.cards.saml.body',
       },

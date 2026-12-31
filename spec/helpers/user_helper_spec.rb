@@ -24,19 +24,22 @@ describe UserHelper do
   end
 
   describe '#sign_in_icon' do
-    it 'returns success image for user that has signed in' do
+    it 'returns the success icon for user that has signed in' do
       user.uuid = '3298uekefjlsejoeioeiur'
-      expect(sign_in_icon(user)).to eq('alerts/success.svg')
+      expect(sign_in_icon(user)).to eq(:check_circle_filled)
+      expect(sign_in_status(user)).to eq('success')
     end
 
-    it 'returns warning image for user that is unconfirmed' do
+    it 'returns the error icon for user that is unconfirmed' do
       user.created_at = 20.days.ago
-      expect(sign_in_icon(user)).to eq('alerts/error.svg')
+      expect(sign_in_icon(user)).to eq(:error_filled)
+      expect(sign_in_status(user)).to eq('error')
     end
 
-    it 'returns error image for user that has not yet signed in' do
+    it 'returns the warning icon for user that has not yet signed in' do
       user.created_at = 2.days.ago
-      expect(sign_in_icon(user)).to eq('alerts/warning.svg')
+      expect(sign_in_icon(user)).to eq(:warning_filled)
+      expect(sign_in_status(user)).to eq('warning')
     end
   end
 

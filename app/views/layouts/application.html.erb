@@ -1,12 +1,12 @@
 <!doctype html>
 
-<html lang="en">
+<html class="dark-mode" lang="en">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="HandheldFriendly" content="True">
-    <meta name="MobileOptimized" content="320">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 
     <% if yield(:title).presence %>
       <title><%= yield(:title) %> | Login.gov <%= Rails.application.config.app_name %></title>
@@ -14,125 +14,57 @@
       <title>Login.gov <%= Rails.application.config.app_name %></title>
     <% end %>
 
-    <!-- 128x128 -->
     <link rel="shortcut icon" type="image/ico" href="<%= asset_path 'favicons/favicon.ico' %>">
-
-    <!-- 192x192, as recommended for Android
-    http://updates.html5rocks.com/2014/11/Support-for-theme-color-in-Chrome-39-for-Android
-    -->
     <link rel="icon" type="image/png" sizes="192x192" href="<%= asset_path 'favicons/favicon-192.png' %>">
+    <link rel="apple-touch-icon" sizes="180x180" href="<%= asset_path 'favicons/apple-touch-icon.png' %>">
 
-    <!-- 57x57 (precomposed) for iPhone 3GS, pre-2011 iPod Touch and older Android devices -->
-    <link rel="apple-touch-icon-precomposed" href="<%= asset_path 'favicons/favicon-57.png' %>">
-    <!-- 72x72 (precomposed) for 1st generation iPad, iPad 2 and iPad mini -->
-    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="<%= asset_path 'favicons/favicon-72.png' %>">
-    <!-- 114x114 (precomposed) for iPhone 4, 4S, 5 and post-2011 iPod Touch -->
-    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="<%= asset_path 'favicons/favicon-114.png' %>">
-    <!-- 144x144 (precomposed) for iPad 3rd and 4th generation -->
-    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="<%= asset_path 'favicons/favicon-144.png' %>">
-    
     <% if @canonical_url.present? %>
       <link rel="canonical" href="<%= @canonical_url %>">
     <% end %>
 
+    <%= preload_link_tag font_path('inter/InterVariable.woff2') %>
     <%= stylesheet_link_tag 'application' %>
+    <%= stylesheet_link_tag 'print', media: 'print' %>
+    <%= stylesheet_link_tag 'dark_mode', media: '(prefers-color-scheme: dark)' %>
     <%= csrf_meta_tags %>
     <%= javascript_include_tag 'init.js' %>
   </head>
 
   <body>
-    <header>
-      <section>
-        <a class="usa-skipnav" href="#main-content">Skip to main content</a>
-      </section>
+    <%= link_to t('nds.header.skip_link'), '#main-content', class: 'skip-link' %>
 
-      <section class="usa-banner" aria-label="Official government website">
-        <div class="usa-accordion">
-          <div class="usa-banner__header">
-            <div class="usa-banner__inner">
-              <div class="grid-col-auto">
-                <%= image_tag 'us_flag_small.png',
-                  class: 'usa-banner__header-flag',
-                  alt: '',
-                  aria: { hidden: true } %>
-              </div>
-              <div class="grid-col-fill tablet:grid-col-auto" aria-hidden="true">
-                <p class="usa-banner__header-text">An official website of the United States government</p>
-                <p class="usa-banner__header-action">Here’s how you know</p>
-              </div>
-              <button class="usa-accordion__button usa-banner__button"
-                aria-expanded="false" aria-controls="gov-banner">
-                <span class="usa-banner__button-text">Here’s how you know</span>
-              </button>
+    <div class="site auth-page portal-page">
+      <%= render NDS::OfficialBannerComponent.new %>
+
+      <% if user_signed_in? %>
+        <%= render 'layouts/header_signed_in' %>
+
+        <div class="portal-shell flex-1">
+          <%= render 'layouts/navigation' %>
+
+          <main class="portal-main" id="main-content">
+            <div class="portal-content">
+              <%= render 'layouts/banners' %>
+              <%= render 'layouts/messages' %>
+              <%= content_for?(:content) ? yield(:content) : yield %>
             </div>
-          </div>
-          <div class="usa-banner__content usa-accordion__content" id="gov-banner">
-            <div class="grid-row grid-gap-lg">
-              <div class="usa-banner__guidance tablet:grid-col-6">
-                <%= image_tag 'icon-dot-gov.svg',
-                  alt: '',
-                  class: 'usa-banner__icon usa-media-block__img',
-                  aria: { hidden: true } %>
-                <div class="usa-media-block__body">
-                  <p>
-                    <strong class="display-block">Official websites use .gov</strong>
-                    A <strong>.gov</strong> website belongs to an official government organization in the United States.
-                  </p>
-                </div>
-              </div>
-              <div class="usa-banner__guidance tablet:grid-col-6">
-                <%= image_tag 'icon-https.svg',
-                  alt: '',
-                  class: 'usa-banner__icon usa-media-block__img',
-                  aria: { hidden: true } %>
-                <div class="usa-media-block__body">
-                  <p>
-                    <strong class="display-block">Secure .gov websites use HTTPS</strong>
-                    A <strong>lock</strong> (
-                      <%= image_tag 'lock.svg',
-                        alt: '',
-                        class: 'usa-banner__lock-image',
-                        aria: { hidden: true } %>
-                    ) or <strong>https://</strong> means you’ve safely connected to the .gov website. Share sensitive information only on official, secure websites.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          </main>
         </div>
-      </section>
+      <% else %>
+        <%= render 'layouts/header_signed_out' %>
 
-      <%= render 'layouts/nav' %>
-    </header>
-
-
-    <main class="usa-layout-docs usa-section <%= 'padding-top-0' unless user_signed_in? %>" id="main-content">
-      <div class="usa-layout-docs-main_content">
-        <% if @active_banners.present? && user_signed_in? %>
-          <div class="grid-container">
-          <% @active_banners.each do |banner| %>
-            <div class="usa-alert usa-alert--info margin-bottom-105">
-              <div class="usa-alert__body">
-                <p class="usa-alert__text">
-                  <%= sanitize(banner.message).html_safe %>
-                </p>
-              </div>
-            </div>
-          <% end %>
+        <main class="portal-main portal-main--signed-out" id="main-content">
+          <div class="portal-content portal-content--wide">
+            <%= render 'layouts/banners' %>
+            <%= render 'layouts/messages' %>
+            <%= yield %>
           </div>
-        <% end %>
-        <% if user_signed_in? %>
-          <%= render 'layouts/messages' %>
-          <div class="grid-container">
-            <%= content_for?(:content) ? yield(:content) : yield %>
-          </div>
-        <% else %>
-          <%= render 'layouts/messages' %>
-          <%= yield %>
-        <% end %>
-      </div>
-    </main>
-    <%= render 'layouts/footer' %>
+        </main>
+      <% end %>
+
+      <%= render 'layouts/footer' %>
+    </div>
+
     <%= javascript_include_tag 'application.js' %>
     <%= javascript_include_tag 'main.js' %>
   </body>

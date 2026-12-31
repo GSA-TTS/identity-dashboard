@@ -1,0 +1,66 @@
+<%# One navigation list for every width. Below the tablet breakpoint a script (portal_navigation)
+    collapses the <details> into a "Menu" disclosure; without JavaScript it stays open. %>
+<div class="portal-shell__nav">
+  <details class="portal-nav-disclosure" open>
+    <summary class="portal-nav-toggle">
+      <%= render NDS::IconComponent.new(icon: :menu, size: 20) %>
+      <span>Menu</span>
+    </summary>
+    <nav class="account-nav portal-nav" aria-label="<%= t('nds.header.primary_nav') %>">
+      <ul class="account-nav__list">
+        <li class="account-nav__item">
+          <%= navigation_link_to 'Configurations', service_providers_path, icon: :code, section: %r{\A/service_providers(?!/(all|deleted)\b)} %>
+        </li>
+        <li class="account-nav__item">
+          <%= navigation_link_to 'Teams', teams_path, icon: :users, section: %r{\A/teams(?!/all\b)} %>
+        </li>
+        <% if IdentityConfig.store.prod_like_env && policy(:analytic).index? %>
+          <li class="account-nav__item">
+            <%= navigation_link_to 'Reports', analytics_path, icon: :graph %>
+          </li>
+        <% end %>
+        <% if current_user.logingov_admin? %>
+          <li class="account-nav__item">
+            <%= navigation_link_to 'Security Events', security_events_path, icon: :shield, section: %r{\A/security_events(?!/all\b)} %>
+          </li>
+        <% end %>
+
+        <li class="account-nav__item portal-nav__group">
+          <p class="portal-nav__group-label" id="nav-tools-label">Tools</p>
+          <ul class="account-nav__list" aria-labelledby="nav-tools-label">
+            <li class="account-nav__item">
+              <%= navigation_link_to 'SAML Request Validation', tools_saml_request_path, child: true %>
+            </li>
+          </ul>
+        </li>
+
+        <% if current_user.logingov_staff? %>
+          <li class="account-nav__item portal-nav__group">
+            <p class="portal-nav__group-label" id="nav-admin-label">Admin</p>
+            <ul class="account-nav__list" aria-labelledby="nav-admin-label">
+              <li class="account-nav__item"><%= navigation_link_to 'All configurations', service_providers_all_path, child: true %></li>
+              <li class="account-nav__item"><%= navigation_link_to 'Users', users_path, child: true, section: %r{\A/users} %></li>
+              <li class="account-nav__item"><%= navigation_link_to 'All teams', teams_all_path, child: true %></li>
+              <li class="account-nav__item"><%= navigation_link_to 'All security events', security_events_all_path, child: true %></li>
+              <li class="account-nav__item"><%= navigation_link_to 'Banner messages', banners_path, child: true, section: %r{\A/banners} %></li>
+              <% if current_user.logingov_admin? %>
+                <li class="account-nav__item"><%= navigation_link_to 'Your API auth token', auth_tokens_path, child: true %></li>
+              <% end %>
+              <li class="account-nav__item"><%= navigation_link_to 'Deleted configurations', service_providers_deleted_path, child: true %></li>
+              <li class="account-nav__item"><%= navigation_link_to 'User permissions report', internal_reports_user_permissions_path(format: 'csv'), child: true %></li>
+              <% if current_user.logingov_admin? %>
+                <% if IdentityConfig.store.prod_like_env %>
+                  <% if policy(SalesforceService).index? %>
+                    <li class="account-nav__item"><%= navigation_link_to 'Salesforce connection', salesforce_path, child: true %></li>
+                  <% end %>
+                <% else %>
+                  <li class="account-nav__item"><%= navigation_link_to 'Configuration extraction', extracts_path, child: true %></li>
+                <% end %>
+              <% end %>
+            </ul>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+  </details>
+</div>

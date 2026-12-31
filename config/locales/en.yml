@@ -32,6 +32,36 @@ en:
       gsa_link_logo: GSA homepage
       description: Agency description
       links: Important links
+      identifier_links: Agency required links
+      usa_gov: U.S. government information and services
+  nds:
+    banner:
+      landmark_label: Official government website
+      official_site: An official website of the United States government
+      how: Here’s how you know
+      modal_title: U.S. Government Websites
+      gov_heading: Official websites use .gov
+      gov_description_html: A <strong>.gov</strong> website belongs to an official government organization in the United States.
+      secure_heading: Secure .gov websites use HTTPS
+      secure_description_html: A <strong>lock</strong> or <strong>https://</strong> means you’ve safely connected to the .gov website. Share sensitive information only on official, secure websites.
+    copy:
+      button: Copy
+      copied: Copied
+    modal:
+      close: Close
+    progress:
+      step_of: Step %{current} of %{total}
+      complete: completed
+      not_complete: not completed
+    header:
+      skip_link: Skip to main content
+      account_menu: Account menu
+      primary_nav: Primary navigation
+    form:
+      required_legend: Fields marked with an asterisk (*) are required.
+      required: required
+      optional: optional
+      error_summary: Please review the problems below
   forms:
     buttons:
       cancel: Cancel
@@ -83,9 +113,9 @@ en:
         button: Remove user
         confirm_title: Remove user
         confirm_html:
-          <p class="usa-prose">
-          Are you sure you want to remove <span class="text-bold">%{email}</span> from <span class="text-bold">%{team}</span>?
-          </p><p class="usa-prose margin-bottom-0">
+          <p>
+          Are you sure you want to remove <strong>%{email}</strong> from <strong>%{team}</strong>?
+          </p><p>
           If you remove this user, they will no longer be able to see configurations associated with the team using this email address.
           </p>
   users:
@@ -220,8 +250,8 @@ en:
       added_as: Added as %{role}
   notices:
     confirm_delete: Are you sure you want to delete this user?
-    service_provider_deleted: <p class="usa-alert__text margin-left-3">Success! You have deleted <span class="text-bold">%{issuer}</span></p>
-    service_provider_saved: <p class="usa-alert__text margin-left-3">You have saved <span class="text-bold">%{issuer}</span></p>
+    service_provider_deleted: <p class="usa-alert__text">Success! You have deleted <strong>%{issuer}</strong></p>
+    service_provider_saved: <p class="usa-alert__text">You have saved <strong>%{issuer}</strong></p>
     service_provider_help_text_html: For assistance, please reach out to the <a href="https://partners.login.gov" class="usa-link usa-link--external" target="_blank">partner support help desk</a>. Help text guidance is provided in the <a href="/documentation?destination=user-experience/help-text/" class="usa-link usa-link--external" target="_blank">User experience section of the developer docs</a>. Please review the guidance before requesting support.
     service_provider_help_text_no_permission_html: You do not have permissions to adjust the help text. Please reach out to your team admin or the <a href='https://partners.login.gov/' class='usa-link usa-link--external'>partner support help desk</a>.
     service_providers_refresh_failed: '<p>Configuration saved, but <a href="/documentation?destination=production/#sandbox-deployment-could-not-be-initiated" class="usa-link">sandbox deployment could not be initiated</a>.</p>'
