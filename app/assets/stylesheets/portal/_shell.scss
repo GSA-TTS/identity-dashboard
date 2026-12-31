@@ -212,3 +212,9 @@ $portal-breakpoint: nds.$breakpoint-medium;
 .usa-identifier {
   flex: 0 0 auto;
 }
+
+// WCAG 2.2 target size: the agency link in the footer needs a 24px tall hit area.
+.page-footer__agency-name .link {
+  display: inline-block;
+  min-block-size: nds.space(24);
+}
