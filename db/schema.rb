@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_12_194057) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_31_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -181,6 +181,24 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_194057) do
     t.index ["uuid"], name: "index_users_on_uuid", where: "(deleted_at IS NULL)"
   end
 
+  create_table "verifier_agents", force: :cascade do |t|
+    t.string "uuid", null: false
+    t.bigint "group_id", null: false
+    t.string "name", null: false
+    t.string "email"
+    t.string "login_uuid"
+    t.string "location_id", null: false
+    t.datetime "expires_at", null: false
+    t.bigint "created_by_id"
+    t.boolean "linked"
+    t.datetime "pushed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_verifier_agents_on_created_by_id"
+    t.index ["group_id"], name: "index_verifier_agents_on_group_id"
+    t.index ["uuid"], name: "index_verifier_agents_on_uuid", unique: true
+  end
+
   create_table "versions", force: :cascade do |t|
     t.string "item_type", null: false
     t.bigint "item_id", null: false
@@ -207,5 +225,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_194057) do
   add_foreign_key "auth_tokens", "users"
   add_foreign_key "service_providers", "agencies"
   add_foreign_key "service_providers", "groups"
+  add_foreign_key "verifier_agents", "groups"
+  add_foreign_key "verifier_agents", "users", column: "created_by_id"
   add_foreign_key "wizard_steps", "users"
 end

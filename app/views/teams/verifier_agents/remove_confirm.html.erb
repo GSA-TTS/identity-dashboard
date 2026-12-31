@@ -1,0 +1,19 @@
+<% content_for(:title, t('teams.verifier_agents.remove.confirm_title')) %>
+<div class="grid-row">
+  <div class="grid-col-auto tablet:grid-col-7">
+    <h1 class="usa-display padding-bottom-2 border-underline"><%= t('teams.verifier_agents.remove.confirm_title') %></h1>
+
+    <p class="usa-prose">
+      <%= t('teams.verifier_agents.remove.confirm_html', name: @verifier_agent.name, team: @team.name) %>
+    </p>
+    <p class="usa-prose margin-bottom-0"><%= t('teams.verifier_agents.remove.consequence') %></p>
+
+    <div>
+      <%= button_to t('teams.verifier_agents.remove.button'),
+                    team_verifier_agent_path(@team, @verifier_agent.uuid),
+                    method: :delete,
+                    class: 'usa-button usa-button--danger margin-top-6 margin-bottom-2' %>
+    </div>
+    <%= link_to t('forms.buttons.cancel'), team_verifier_agents_path(@team) %>
+  </div>
+</div>

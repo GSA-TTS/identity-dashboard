@@ -46,6 +46,7 @@ class IdentityConfig
       config.add(:event_log_filename, type: :string)
       config.add(:idp_sp_url, type: :string)
       config.add(:idp_url, type: :string)
+      config.add(:idp_verifier_agents_url, type: :string)
       # The local_reports_folder is mainly for local developer environments
       # or other non-prod environments where we want to test the reports feature without
       # requiring a new S3 bucket. In production, it should not be set.
@@ -73,6 +74,7 @@ class IdentityConfig
       config.add(:ses_configuration_set_name, type: :string)
       config.add(:use_zendesk_modal_form, type: :boolean)
       config.add(:users_per_page, type: :integer)
+      config.add(:verifier_agents_enabled, type: :boolean)
     end
     @store = Identity::Hostdata.config
     # rubocop:enable Metrics/BlockLength
