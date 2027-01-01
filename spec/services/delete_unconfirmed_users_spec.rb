@@ -31,6 +31,14 @@ describe DeleteUnconfirmedUsers do
       end
     end
 
+    it 'removes the team memberships of a deleted account' do
+      membership = create(:team_membership)
+      membership.user.update!(created_at: 15.days.ago, last_sign_in_at: nil)
+
+      expect { described_class.call }.to change { TeamMembership.exists?(membership.id) }
+        .from(true).to(false)
+    end
+
     context 'when no accounts are deleted' do
       it 'returns the count but does update the logs' do
         expect(Rails.logger).to_not receive(:info)

@@ -314,6 +314,22 @@ describe Teams::UsersController do
           expect(updatable_team_membership.role.name).to eq('partner_readonly')
         end
 
+        it 'shows the form again when the change cannot be saved' do
+          allow_any_instance_of(TeamMembership).to receive(:save) do |membership|
+            membership.errors.add(:role_name, :invalid)
+            false
+          end
+
+          put :update, params: {
+            team_id: team.id,
+            id: updatable_team_membership.user.id,
+            team_membership: { role_name: 'partner_readonly' },
+          }
+
+          expect(response).to render_template(:edit)
+          expect(flash[:success]).to be_blank
+        end
+
         it 'does not accept invalid roles' do
           put :update, params: {
             team_id: team.id,

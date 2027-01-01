@@ -1,19 +1,16 @@
 namespace :dashboard do
-  desc 'Sample data for local development environment'
+  desc 'List when the certificates of each service provider expire, soonest first'
   task check_certificates: :environment do
-    collection = {}
-
-    ServiceProvider.all.each do |sp|
-      collection[sp.issuer] = sp.certificate
-    end
-
-    sps = collection.keys.sort do |a, b|
-      collection[a]&.not_after <=> collection[b]&.not_after
+    certificates = ServiceProvider.all.flat_map do |sp|
+      sp.certificates.map { |certificate| [certificate, sp.issuer] }
     end
 
     puts "\nExpiration                Issuer"
-    sps.each do |sp|
-      puts "#{collection[sp]&.expiration_time_to_colorized_s}   #{sp}"
-    end
+    certificates.sort_by { |certificate, _issuer| certificate.not_after }
+      .each do |certificate, issuer|
+        # A certificate that can't be read has no expiration
+        expiration = certificate.expiration_time_to_colorized_s || 'Unreadable certificate'
+        puts "#{expiration}   #{issuer}"
+      end
   end
 end

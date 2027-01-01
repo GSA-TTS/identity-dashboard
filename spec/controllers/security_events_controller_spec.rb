@@ -67,6 +67,14 @@ RSpec.describe SecurityEventsController do
         expect(security_events.map(&:user_id).uniq).to eq([other_user.id])
       end
 
+      it 'keeps the filter on the next page' do
+        create_list(:security_event, Kaminari.config.default_per_page, user: other_user)
+
+        get :all, params: { user_uuid: other_user.uuid }
+
+        expect(assigns[:next_page]).to include('page=2', "user_uuid=#{other_user.uuid}")
+      end
+
       context 'with no events' do
         before { SecurityEvent.delete_all }
 

@@ -42,8 +42,9 @@ module Report
       labeled_keys(keys).map { |key| [I18n.t("reports.#{key}"), data[key]] }
     end
 
+    # @param float [Float,nil] nil when the report has the field but no number for it
     def rounded_percentage(float)
-      (float * 100.0).round(2)
+      float && (float * 100.0).round(2)
     end
 
     # Highcharts renders zero-value pie/donut slices as thin, hard-to-select

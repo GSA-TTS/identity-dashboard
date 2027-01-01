@@ -222,4 +222,12 @@ describe 'SamlRequest' do
       end
     end
   end
+
+  context 'when nothing was pasted' do
+    subject { Tools::SamlRequest.new('auth_url' => '', 'cert' => '') }
+
+    it 'does not fail' do
+      expect { subject.logout_request? }.to_not raise_error
+    end
+  end
 end

@@ -79,7 +79,7 @@ module Tools
         return false
       end
 
-      if certs.nil?
+      if certs.blank?
         @errors.push(<<~EOS.squish)
           Could not find any certificates to use. Please add a
           certificate to your configuration or paste one below.
@@ -129,7 +129,7 @@ module Tools
     end
 
     def url_params(url)
-      CGI.parse(url.split('?')[1..].join('?')).to_h { |k, v| [k.to_sym, v[0]] }
+      CGI.parse(url.to_s.partition('?').last).to_h { |k, v| [k.to_sym, v[0]] }
     end
   end
 end

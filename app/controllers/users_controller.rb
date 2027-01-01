@@ -116,7 +116,9 @@ class UsersController < ApplicationController
   end
 
   def user_params
-    @user_params ||= params.require(:user).permit(:email, team_membership: :role_name)
+    @user_params ||= params.require(:user).permit(:email, team_membership: :role_name).tap do |user|
+      user[:email] = user[:email].strip.downcase if user[:email]
+    end
   end
 
   def populate_role_if_missing

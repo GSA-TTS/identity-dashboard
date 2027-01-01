@@ -71,7 +71,7 @@ class Teams::UsersController < AuthenticatedController
     team_membership.save
     if team_membership.errors.any?
       @user = team_membership.user
-      render :edit
+      return render :edit
     end
     new_role_name = t("role_names.#{
       IdentityConfig.store.prod_like_env ? 'production' : 'sandbox'

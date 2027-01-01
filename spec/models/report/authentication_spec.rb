@@ -9,6 +9,18 @@ describe Report::Authentication do
 
   subject { described_class.new(mock_reports) }
 
+  context 'when some of the numbers are missing' do
+    let(:test_data) do
+      { 'pct_sms_of_auth' => 0.5, 'pct_totp_of_auth' => nil,
+        'pct_desktop_of_auth' => 0.25, 'pct_mobile_of_auth' => nil }
+    end
+
+    it 'charts the numbers that are there' do
+      expect(subject.mfa_chart[:data].map(&:last)).to contain_exactly(50.0, nil)
+      expect(subject.device_type_chart[:data].map(&:last)).to eq([25.0, nil])
+    end
+  end
+
   context 'with good data' do
     let(:test_data) do
       JSON.parse(Rails.root.join(
