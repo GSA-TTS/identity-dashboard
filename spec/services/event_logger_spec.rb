@@ -42,7 +42,7 @@ RSpec.describe EventLogger do
     context 'with an unreachable log file' do
       before do
         expect(IdentityConfig.store).to receive(:event_log_filename)
-          .and_return('/root/failure/.inaccessible/event.log')
+          .and_return('/nonexistent/event.log')
       end
 
       it 'falls back to Rails.logger when being run in Kubernetes as a review-app' do
