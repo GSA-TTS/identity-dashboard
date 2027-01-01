@@ -186,6 +186,13 @@ RSpec.describe ServiceConfigWizardController do
         next_step = ServiceConfigWizardController::STEPS[step_index('issuer') + 1]
         expect(response.redirect_url).to eq(service_config_wizard_url(next_step))
       end
+
+      it 'removes spaces around the issuer' do
+        put :update, params: { id: 'issuer', wizard_step: { issuer: ' test:sso:spaces ' } }
+
+        expect(response).to be_redirect
+        expect(WizardStep.last.issuer).to eq('test:sso:spaces')
+      end
     end
 
     describe 'step "logo_and_cert"' do
@@ -404,6 +411,16 @@ RSpec.describe ServiceConfigWizardController do
 
         next_step = ServiceConfigWizardController::STEPS[step_index('redirects') + 1]
         expect(response.redirect_url).to eq(service_config_wizard_url(next_step))
+      end
+
+      it 'removes spaces around redirect URIs' do
+        put :update, params: { id: 'redirects', wizard_step: {
+          redirect_uris: ['https://example.gov/auth/result ', ' https://example.gov/logout'],
+        } }
+
+        expect(response).to be_redirect
+        expect(WizardStep.last.redirect_uris)
+          .to eq(['https://example.gov/auth/result', 'https://example.gov/logout'])
       end
 
       it 'errors when OIDC has no redirect URIs' do
