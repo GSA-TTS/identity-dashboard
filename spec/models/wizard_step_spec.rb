@@ -623,6 +623,15 @@ RSpec.describe WizardStep, type: :model do
   end
 
   describe '.generate_steps' do
+    it 'keeps a setting that is turned off' do
+      service_provider = build(:service_provider, :saml, signed_response_message_requested: false)
+      redirects = WizardStep.generate_steps(service_provider, create(:user))
+        .find { |step| step.step_name == 'redirects' }
+
+      expect(redirects.signed_response_message_requested).to be(false)
+      expect(redirects.wizard_form_data['signed_response_message_requested']).to be(false)
+    end
+
     let(:valid_data_to_hide) do
       {
         active: true,

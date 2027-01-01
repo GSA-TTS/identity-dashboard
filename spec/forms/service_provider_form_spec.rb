@@ -97,6 +97,27 @@ describe ServiceProviderForm do
       expect(subject.compile_errors).to eq 'Please fix errors on multiple fields.'
     end
 
+    context 'when it is a production configuration' do
+      before { service_provider.prod_config = true }
+
+      it 'names every field that has an error' do
+        subject = described_class.new(service_provider, current_user, log_mock)
+        subject.validate_and_save
+
+        expect(subject.compile_errors).to include('<li>Issuer</li>')
+        expect(subject.compile_errors).to include('<li>Public Certificates</li>')
+      end
+
+      it 'reports a URL that cannot be parsed' do
+        service_provider.failure_to_proof_url = 'https://example.gov/not a url'
+        subject = described_class.new(service_provider, current_user, log_mock)
+
+        expect { subject.validate_and_save }.to_not raise_error
+        expect(subject).to_not be_saved
+        expect(subject.errors).to include(:failure_to_proof_url)
+      end
+    end
+
     it 'will not be saved? after validate_and_save' do
       subject = described_class.new(service_provider, current_user, log_mock)
       subject.validate_and_save

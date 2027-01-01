@@ -476,6 +476,20 @@ RSpec.describe ServiceConfigWizardController do
       end
       # rubocop:enable Layout/LineLength
 
+      it 'leaves the wizard when the app was saved but the identity provider was not updated' do
+        allow(IdentityConfig.store).to receive(:prod_like_env).and_return(false)
+        allow(ServiceProviderUpdater).to receive(:post_update).and_return(503)
+        wizard_steps_ready_to_go.each(&:save!)
+
+        expect do
+          put :update, params: { id: 'help_text', wizard_step: { active: false } }
+        end.to(change { ServiceProvider.count }.by(1))
+
+        expect(response).to redirect_to(service_provider_url(ServiceProvider.last))
+        expect(flash[:error]).to eq(I18n.t('notices.service_providers_refresh_failed'))
+        expect(WizardStep.where(user: logingov_admin)).to be_empty
+      end
+
       it 'stays on this step when the service provider would be invalid' do
         expect(logger_double).to receive(:sp_errors)
         expect do

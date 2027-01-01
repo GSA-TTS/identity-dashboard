@@ -151,6 +151,21 @@ describe ZendeskRequest do
       faraday_stubs.verify_stubbed_calls
     end
 
+    it 'returns an error when Zendesk answers with something other than JSON' do
+      faraday_stubs.post('/api/v2/requests.json') { |_env| [502, {}, '<html>Bad gateway</html>'] }
+
+      result = zendesk_request.create_ticket
+
+      expect(result[:status]).to eq(:error)
+      expect(result[:errors].initial_text).to eq('errors.unknown')
+    end
+
+    it 'returns an error when Zendesk cannot be reached' do
+      faraday_stubs.post('/api/v2/requests.json') { raise Faraday::ConnectionFailed, 'down' }
+
+      expect(zendesk_request.create_ticket[:status]).to eq(:error)
+    end
+
     it 'returns unrecoverable error list when an unrecoverble error happens' do
       faraday_stubs.post('/api/v2/requests.json', expected_request.to_json) do |_env|
         [
