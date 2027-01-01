@@ -176,6 +176,36 @@ feature 'Service Providers CRUD' do
       expect(service_provider.redirect_uris).to eq(['https://bar.com'])
     end
 
+    context 'with a saved follow-up URL' do
+      let(:service_provider) do
+        create(:service_provider, team:, post_idv_follow_up_url: 'https://example.gov/welcome')
+      end
+
+      scenario 'can clear it' do
+        visit edit_service_provider_path(service_provider)
+        fill_in 'Post IdV Follow-up URL', with: ''
+        click_on 'Update'
+
+        expect(page).to have_content(I18n.t('notices.service_providers_refreshed'))
+        expect(service_provider.reload.post_idv_follow_up_url).to be_blank
+      end
+
+      scenario 'can clear it when the form has an error first' do
+        visit edit_service_provider_path(service_provider)
+        fill_in 'Post IdV Follow-up URL', with: ''
+        fill_in 'Friendly name', with: ''
+        click_on 'Update'
+
+        expect(page).to have_field('Post IdV Follow-up URL', with: '')
+
+        fill_in 'Friendly name', with: 'Benefits'
+        click_on 'Update'
+
+        expect(page).to have_content(I18n.t('notices.service_providers_refreshed'))
+        expect(service_provider.reload.post_idv_follow_up_url).to be_blank
+      end
+    end
+
     scenario 'can view all saml fields when editing a saml configuration', :js do
       service_provider = create(:service_provider, :saml, team:)
 

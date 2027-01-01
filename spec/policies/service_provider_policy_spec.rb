@@ -341,9 +341,16 @@ describe ServiceProviderPolicy do
       end
 
       it 'allows IdV follow-up if URL is already present' do
-        sp = build(:service_provider, team: team, post_idv_follow_up_url: "http://localhost:#{rand(1..9000)}")
+        sp = create(:service_provider, team: team, post_idv_follow_up_url: "http://localhost:#{rand(1..9000)}")
         subject = described_class.new(partner_admin, sp)
         expect(subject.permitted_attributes).to eq(described_class::BASE_PARAMS)
+        expect(subject.permitted_attributes).to include(:post_idv_follow_up_url)
+      end
+
+      it 'still allows IdV follow-up while the saved URL is being cleared' do
+        sp = create(:service_provider, team: team, post_idv_follow_up_url: "http://localhost:#{rand(1..9000)}")
+        sp.post_idv_follow_up_url = ''
+        subject = described_class.new(partner_admin, sp)
         expect(subject.permitted_attributes).to include(:post_idv_follow_up_url)
       end
 
@@ -385,7 +392,7 @@ describe ServiceProviderPolicy do
       end
 
       it 'when relevant attributes exist, forbids IAL edits but allows IdV follow-up edits' do
-        sp = build(:service_provider, team: team, ial: 1, post_idv_follow_up_url: "http://localhost:#{rand(1..9000)}")
+        sp = create(:service_provider, team: team, ial: 1, post_idv_follow_up_url: "http://localhost:#{rand(1..9000)}")
         subject = described_class.new(partner_admin, sp)
         expected_attributes = described_class::BASE_PARAMS.dup
         expected_attributes.delete :ial

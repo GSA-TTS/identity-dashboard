@@ -107,7 +107,7 @@ class ServiceProviderPolicy < BasePolicy # :nodoc: all
     return false if record == ServiceProvider
     return false unless edit?
 
-    record.post_idv_follow_up_url.present?
+    record.post_idv_follow_up_url_in_database.present?
   end
 
   def ial_readonly?
