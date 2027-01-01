@@ -511,6 +511,20 @@ feature 'TeamMembership CRUD' do
       expect(page).to have_content(sp.friendly_name)
       expect(page).to_not have_link(sp.friendly_name)
     end
+
+    scenario 'the list of teams only links to apps that the user can open' do
+      user = create(:team_membership, :partner_reports_readonly).user
+      other_team = create(:team_membership, :partner_readonly, user:).team
+      app = create(:service_provider, team: user.teams.first)
+      other_app = create(:service_provider, team: other_team)
+
+      login_as user
+      visit teams_path
+
+      expect(page).to have_content(app.friendly_name)
+      expect(page).to_not have_link(app.friendly_name)
+      expect(page).to have_link(other_app.friendly_name)
+    end
   end
 
   describe 'Delete' do
