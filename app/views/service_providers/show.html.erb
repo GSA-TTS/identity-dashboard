@@ -6,7 +6,7 @@
   <%= render partial: 'moved_to_prod_notice' %>
 <% end %>
 
-<% if service_provider.prod_config? && !service_provider.moved_to_prod? %>
+<% if service_provider.prod_config? && !service_provider.moved_to_prod? && policy(service_provider).prod_request? %>
   <%= render partial: 'prod_config_call_to_action' %>
 <% end %>
 
