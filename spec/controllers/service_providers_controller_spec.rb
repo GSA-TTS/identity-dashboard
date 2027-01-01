@@ -515,6 +515,23 @@ describe ServiceProvidersController do
         expect(sp.certificates.size).to eq(1)
         expect(sp.certificates.first.serial.to_s).to eq('300')
       end
+
+      it 'keeps a new cert with the same serial as the one that is removed' do
+        new_cert = build_pem(serial: 100)
+        file = Rack::Test::UploadedFile.new(StringIO.new(new_cert), original_filename: 'new.crt')
+
+        put :update, params: {
+          id: sp.id,
+          service_provider: {
+            issuer: sp.issuer,
+            cert: file,
+            remove_certificates: %w[100 200 300],
+            help_text: init_help_params,
+          },
+        }
+
+        expect(sp.reload.certs).to eq([new_cert])
+      end
     end
 
     it 'adds new certs uploaded to the certs array' do

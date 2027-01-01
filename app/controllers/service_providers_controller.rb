@@ -1,6 +1,7 @@
 # Controller for ServiceProviders pages
 # Pages include the legacy Long Form, and newer Guided Flow for #new/edit
 class ServiceProvidersController < AuthenticatedController
+  include CertificateChanges
   include ModelChanges
 
   before_action -> { authorize ServiceProvider }, only: %i[index all deleted]
@@ -72,13 +73,13 @@ class ServiceProvidersController < AuthenticatedController
     @service_provider = policy_scope(ServiceProvider).new
     @service_provider.uuid = SecureRandom.uuid
 
-    cert = params[:service_provider].delete(:cert)
+    certificate_fields = params[:service_provider].extract!(*CERTIFICATE_FIELDS)
     @service_provider.assign_attributes(permitted_attributes(service_provider))
     # We can't properly check authorization until after the user has a chance to assign a team
     authorize @service_provider
 
     # Probably better to only attach a cert after checking the user has permission
-    attach_cert(cert)
+    change_certificates(service_provider, certificate_fields)
 
     attach_logo_file if logo_file_param
     service_provider.agency_id &&= service_provider.agency.id
@@ -94,9 +95,8 @@ class ServiceProvidersController < AuthenticatedController
   end
 
   def update
-    cert = params[:service_provider].delete(:cert)
-    attach_cert(cert)
-    remove_certificates
+    certificate_fields = params[:service_provider].extract!(*CERTIFICATE_FIELDS)
+    change_certificates(service_provider, certificate_fields)
 
     unless help_text_presenter.edit_custom_help_text?
       @help_text_presenter = help_text_presenter.revert_unless_presets_only
@@ -191,25 +191,6 @@ class ServiceProvidersController < AuthenticatedController
                        end
     else
       flash[:error] = I18n.t('notices.service_providers_refresh_failed')
-    end
-  end
-
-  # relies on ServiceProvider#certs_are_pems for validation
-  def attach_cert(cert)
-    return if cert.blank?
-
-    service_provider.certs ||= []
-    crt = cert.read
-    service_provider.certs << crt if crt.present?
-  end
-
-  def remove_certificates
-    return if params.dig(:service_provider, :remove_certificates).blank?
-
-    to_remove_serials = params[:service_provider].delete(:remove_certificates)
-
-    to_remove_serials.each do |serial|
-      service_provider.remove_certificate(serial)
     end
   end
 

@@ -259,6 +259,29 @@ feature 'Service Config Wizard' do
       expect(page).to_not have_content('Null Certificate')
     end
 
+    it 'keeps an uploaded cert when the logo has an error' do
+      visit service_config_wizard_path('logo_and_cert')
+      attach_file('Choose a file', 'spec/fixtures/logo_with_script.svg')
+      attach_file('Choose a cert file', 'spec/fixtures/files/testcert.pem')
+      click_on 'Next'
+      attach_file('Choose a file', 'spec/fixtures/files/logo.svg')
+      click_on 'Next'
+
+      step = WizardStep.find_by(user: logingov_admin, step_name: 'logo_and_cert')
+      expect(step.certs).to eq([File.read('spec/fixtures/files/testcert.pem')])
+    end
+
+    it 'does not keep an uploaded cert that has an error' do
+      visit service_config_wizard_path('logo_and_cert')
+      attach_file('Choose a cert file', 'spec/fixtures/files/logo.png')
+      click_on 'Next'
+      attach_file('Choose a cert file', 'spec/fixtures/files/testcert.pem')
+      click_on 'Next'
+
+      step = WizardStep.find_by(user: logingov_admin, step_name: 'logo_and_cert')
+      expect(step.certs).to eq([File.read('spec/fixtures/files/testcert.pem')])
+    end
+
     describe 'and Production gate is enabled' do
       before do
         allow(IdentityConfig.store).to receive_messages(prod_like_env: true)
