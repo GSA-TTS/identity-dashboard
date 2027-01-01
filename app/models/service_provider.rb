@@ -140,6 +140,9 @@ class ServiceProvider < ApplicationRecord
 
     Array(self[input]).any? do |value|
       URI(value).host&.match?(/(localhost|127\.0\.0)/)
+    rescue URI::Error
+      # The redirect validators already report a value that isn't a URI
+      false
     end
   end
 

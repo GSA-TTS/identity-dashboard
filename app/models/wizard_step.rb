@@ -289,8 +289,10 @@ class WizardStep < ApplicationRecord
 
   def method_missing(name, *args, &block)
     if STEP_DATA.has_key?(step_name) && STEP_DATA[step_name].has_field?(name)
-      wizard_form_data[name.to_s] ||= STEP_DATA[step_name].fields[name].dup
-      wizard_form_data[name.to_s]
+      key = name.to_s
+      # Only fill in the default for a missing value. `false` is an answer that someone chose.
+      wizard_form_data[key] = STEP_DATA[step_name].fields[name].dup if wizard_form_data[key].nil?
+      wizard_form_data[key]
     else
       super
     end

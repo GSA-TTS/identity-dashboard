@@ -173,6 +173,10 @@ class ZendeskRequest
       errors = ZendeskErrors.new([response.slice('description')])
       { status: :error, errors: errors }
     end
+  rescue Faraday::Error, JSON::ParserError => err
+    # Zendesk is down, or a proxy in front of it answered with a page that isn't JSON
+    ::NewRelic::Agent.notice_error(err)
+    { status: :error, errors: ZendeskErrors.new([]) }
   end
 
   def connection

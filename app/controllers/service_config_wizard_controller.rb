@@ -139,8 +139,9 @@ class ServiceConfigWizardController < AuthenticatedController
 
     authorize service_provider
     log_change
-    validate_and_save_service_provider
-    return render_wizard if flash[:error].present?
+    # Once it's saved, stay out of the wizard even if the identity provider didn't take the update.
+    # Saving again from here would fail, because the issuer is now in use.
+    return render_wizard unless validate_and_save_service_provider
 
     destroy
     redirect_to service_provider_path(service_provider)
@@ -289,20 +290,23 @@ class ServiceConfigWizardController < AuthenticatedController
     wizard_step_data
   end
 
+  # @return [Boolean,nil] whether the service provider was saved
   def validate_and_save_service_provider
     form = ServiceProviderForm.new(draft_service_provider, current_user, log)
     form.validate_and_save
 
-    if form.saved?
-      return publish_service_provider unless IdentityConfig.store.prod_like_env
-
+    if !form.saved?
+      flash[:error] = form.compile_errors
+    elsif IdentityConfig.store.prod_like_env
       flash[:notice] = I18n.t(
         'notices.service_provider_saved',
         issuer: draft_service_provider.issuer,
       )
     else
-      flash[:error] = form.compile_errors
+      publish_service_provider
     end
+
+    form.saved?
   end
 
   def publish_service_provider

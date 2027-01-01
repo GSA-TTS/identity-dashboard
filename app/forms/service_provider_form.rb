@@ -73,12 +73,10 @@ class ServiceProviderForm < SimpleDelegator
 
   def translate_errors
     errors.map(&:attribute).uniq.map do |attribute|
-      if production_ready?
-        if attribute == :prod_config
-          '<li>Portal Configuration cannot be Production with localhost URLs</li>'
-        elsif URI_ATTRIBUTES.include? attribute
-          "<li>#{I18n.t("service_provider_form.title.#{attribute}")}: #{errors[attribute][0]}</li>"
-        end
+      if production_ready? && attribute == :prod_config
+        '<li>Portal Configuration cannot be Production with localhost URLs</li>'
+      elsif production_ready? && URI_ATTRIBUTES.include?(attribute)
+        "<li>#{I18n.t("service_provider_form.title.#{attribute}")}: #{errors[attribute][0]}</li>"
       else
         "<li>#{I18n.t("service_provider_form.title.#{attribute}")}</li>"
       end

@@ -13,7 +13,8 @@ function toggleZendeskSubmitButton() {
 
 function productionRequestModal() {
   prodRequestInputs.forEach((input) => {
-    input.addEventListener('keyup', toggleZendeskSubmitButton);
+    // `input` also fires for a menu choice, a date picked with the mouse and a pasted value
+    input.addEventListener('input', toggleZendeskSubmitButton);
   });
 }
 
