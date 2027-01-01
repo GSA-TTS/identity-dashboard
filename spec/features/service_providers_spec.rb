@@ -145,6 +145,22 @@ feature 'Service Providers CRUD' do
       expect(service_provider.agency).to_not eq(team.agency)
     end
 
+    scenario 'shows an error when the team is left empty' do
+      service_provider = create(:service_provider, team:, agency_id: team.agency_id)
+
+      visit edit_service_provider_path(service_provider)
+      select '', from: 'service_provider_group_id'
+      click_on 'Update'
+
+      expect(page).to have_css('.usa-alert li', text: 'Team')
+      expect(service_provider.reload.team).to eq(team)
+
+      select team.name, from: 'service_provider_group_id'
+      click_on 'Update'
+
+      expect(page).to have_content(I18n.t('notices.service_providers_refreshed'))
+    end
+
     scenario 'can update oidc service provider with multiple redirect uris', :js do
       service_provider = create(:service_provider, team:)
 
