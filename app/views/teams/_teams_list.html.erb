@@ -21,8 +21,14 @@
             <%= 'Configuration'.pluralize(team.service_providers.count) %>
             <%= "[#{team.service_providers.count}]:" %>
           </strong>
+          <%# Who can open an app depends on the team, so one check is enough for all of a team's apps %>
+          <% can_open_apps = team.service_providers.any? && policy(team.service_providers.first).show? %>
           <% team.service_providers.each do |service_provider| %>
-            <%= link_to service_provider.friendly_name, service_provider, class: "usa-button usa-button--inverse usa-button--tiny margin-top-1" %>
+            <% if can_open_apps %>
+              <%= link_to service_provider.friendly_name, service_provider, class: "usa-button usa-button--inverse usa-button--tiny margin-top-1" %>
+            <% else %>
+              <span class="display-block margin-top-1"><%= service_provider.friendly_name %></span>
+            <% end %>
           <% end %>
         </p>
         <p class="margin-y-2">
