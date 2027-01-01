@@ -7,11 +7,20 @@ module UserHelper # :nodoc:
     current_user.logingov_admin?
   end
 
+  # Icon (NDS icon catalog key) that accompanies the sign-in caption
   def sign_in_icon(user)
-    return 'alerts/success.svg' if user.uuid?
-    return 'alerts/error.svg' if user.unconfirmed?
+    return :check_circle_filled if user.uuid?
+    return :error_filled if user.unconfirmed?
 
-    'alerts/warning.svg'
+    :warning_filled
+  end
+
+  # Colour treatment for the sign-in icon; the caption always states the status in words
+  def sign_in_status(user)
+    return 'success' if user.uuid?
+    return 'error' if user.unconfirmed?
+
+    'warning'
   end
 
   def title(user)

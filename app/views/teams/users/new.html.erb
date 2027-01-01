@@ -8,61 +8,55 @@
       }
   %>
 <% end %>
-<h1 class="usa-display">Add new user to <%= @team.name %></h1>
+<h1 class="portal-title">Add new user to <%= @team.name %></h1>
 
-<p class="usa-intro">Enter email address and select access levels for your team members.</p>
+<p class="portal-lead">Enter email address and select access levels for your team members.</p>
 
-<div class="border-top-1px border-base-lighter padding-top-2">
-  <p class="margin-bottom-5">You can manage users and change access levels anytime.</p>
+<p>You can manage users and change access levels anytime.</p>
 
-  <div class="usa-accordion usa-accordion__heading usa-accordion--bordered margin-bottom-3">
-    <button class="usa-accordion__button padding-y-1" aria-expanded="false" aria-controls="access-levels-content">
-      <span class="font-body-md text-normal line-height-sans-1">What are the different access levels?</span>
+<div class="usa-accordion usa-accordion--bordered portal-section">
+  <h2 class="usa-accordion__heading">
+    <button type="button" class="usa-accordion__button" aria-expanded="false" aria-controls="access-levels-content">
+      What are the different access levels?
     </button>
-    <div id="access-levels-content" class="usa-accordion__content">
-      <ul class="usa-list">
-        <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Team Admin:</strong> 
-          <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_admin_prod_description') : t('team_memberships.partner_admin_description') %>
+  </h2>
+  <div id="access-levels-content" class="usa-accordion__content usa-prose">
+    <ul class="usa-list">
+      <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Team Admin:</strong>
+        <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_admin_prod_description') : t('team_memberships.partner_admin_description') %>
+      </li>
+      <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Team Dev:</strong>
+        <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_developer_prod_description') : t('team_memberships.partner_developer_description') %>
+      </li>
+      <li><strong>Team Readonly:</strong>
+        <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_readonly_prod_description') : t('team_memberships.partner_readonly_description') %>
+      </li>
+      <% if IdentityConfig.store.prod_like_env == true %>
+        <li><strong>Team Reports Readonly:</strong>
+          <%= t('team_memberships.partner_reports_readonly_prod_description') %>
         </li>
-        <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Team Dev:</strong>
-          <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_developer_prod_description') : t('team_memberships.partner_developer_description') %>
-        </li>
-        <li><strong>Team Readonly:</strong>
-           <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_readonly_prod_description') : t('team_memberships.partner_readonly_description') %>
-        </li>
-        <% if IdentityConfig.store.prod_like_env == true %>
-          <li><strong>Team Reports Readonly:</strong>
-            <%= t('team_memberships.partner_reports_readonly_prod_description') %>
-          </li>
-        <% end %>
-      </ul>
-    </div>
+      <% end %>
+    </ul>
   </div>
 </div>
 
 <% if @errors&.any? %>
-  <div class="usa-alert usa-alert--error margin-bottom-2">
-    <div class="usa-alert__body">
-      <% @errors.each do |error| %>
-        <p class="usa-alert__text"><%= error[:messages].join(', ') %></p>
-      <% end %>
-    </div>
-  </div>
+  <%= render NDS::AlertComponent.new(type: :error, text_tag: :div, wrap_text: false, id: 'form-error-summary', tabindex: -1, data: { focus_on_load: '' }) do %>
+    <% @errors.each do |error| %>
+      <p class="usa-alert__text"><%= error[:messages].join(', ') %></p>
+    <% end %>
+  <% end %>
 <% end %>
 
 <% if @needs_confirmation&.any? %>
-  <div class="usa-alert usa-alert--warning margin-bottom-2">
-    <div class="usa-alert__body">
-      <p class="usa-alert__text">
-        <%= t('teams.users.create.confirm_partner_admin_warning') %>
-      </p>
-      <ul class="usa-list">
-        <% @needs_confirmation.each do |entry| %>
-          <li><%= entry[:email] %></li>
-        <% end %>
-      </ul>
-    </div>
-  </div>
+  <%= render NDS::AlertComponent.new(type: :warning, wrap_text: false) do %>
+    <p class="usa-alert__text"><%= t('teams.users.create.confirm_partner_admin_warning') %></p>
+    <ul class="usa-list">
+      <% @needs_confirmation.each do |entry| %>
+        <li><%= entry[:email] %></li>
+      <% end %>
+    </ul>
+  <% end %>
 
   <%= form_with url: team_users_path(@team, wizard: @show_wizard.presence), method: :post, local: true do %>
     <% @users_data.each do |entry| %>
@@ -70,7 +64,7 @@
       <%= hidden_field_tag 'users[][role_name]', entry[:role_name] %>
     <% end %>
     <%= hidden_field_tag :confirm_partner_admin, true %>
-    <%= submit_tag t('teams.users.create.confirm_partner_admin_button'), class: 'usa-button' %>
+    <div class="portal-actions"><%= submit_tag t('teams.users.create.confirm_partner_admin_button'), class: 'usa-button' %></div>
   <% end %>
 <% end %>
 

@@ -1,31 +1,27 @@
-<div class="json optional service_provider_logo_file">
-  <%= form.label :logo_file,
-                  label: 'Upload your logo',
-                  class: 'usa-label' %>
-  <%= form.file_field :logo_file,
-                  class: 'input-file logo-input-file',
-                  accept: sp_valid_logo_mime_types %>
-  <% if service_provider.logo_file.attached?  && service_provider.logo_file.persisted? %>
-    <p class="font-mono-xs margin-top-0" name="logo_file">
-      <%= image_tag url_for(service_provider.logo_file), height: '120px' %>
+<fieldset class="portal-fieldset portal-field json optional service_provider_logo_file">
+  <legend class="usa-label">Upload your logo</legend>
+  <p class="usa-hint">Choose a file to upload as your logo. See <a class="link" href="/documentation?destination=design-guidelines/#agency-logo-guidelines" target="_blank" rel="noopener">guidelines</a> for details.</p>
+  <% if service_provider.logo_file.attached? && service_provider.logo_file.persisted? %>
+    <p class="portal-file__current" name="logo_file">
+      <%= image_tag url_for(service_provider.logo_file), height: '120px', alt: t('service_provider_form.current_logo_alt') %>
     </p>
   <% end %>
-  <div class="input-file-wrapper">
+  <div class="portal-file">
+    <%= form.file_field :logo_file,
+                        class: 'input-file logo-input-file',
+                        accept: sp_valid_logo_mime_types %>
+    <p class="<%= 'usa-error-message' if service_provider.errors[:logo_file].present? %>" id="logo-upload-error" role="alert">
+      <% if service_provider.errors[:logo_file].present? %>
+        <%= render NDS::IconComponent.new(icon: :error, size: 20) %>
+        <span>ERROR: <%= service_provider.errors[:logo_file].join('|') %></span>
+      <% end %>
+    </p>
     <%= form.label :logo_file,
-                    label: 'Choose a file',
-                    class: 'usa-button file-input-button',
-                    id: 'logo-file-button' %>
-    <%= content_tag :div,
-                    "No file selected",
-                    class: 'input-preview' %>
+                   label: 'Choose a file',
+                   class: 'usa-button usa-button--secondary usa-button--md file-input-button',
+                   id: 'logo-file-button' %>
+    <%= content_tag :div, 'No file selected', class: 'input-preview portal-file__name' %>
   </div>
-  <%= form.hint 'Choose a file to upload as your logo. See <a class="usa-link usa-link--external" href="/documentation?destination=design-guidelines/#agency-logo-guidelines">guidelines</a> for details.'.html_safe %>
-  <div class="<%= 'usa-error-message' if service_provider.errors[:logo_file].present? %>" id="logo-upload-error">
-    <% if service_provider.errors[:logo_file].present? %>
-      ERROR:
-      <%= service_provider.errors[:logo_file].join('|') %>
-    <% end %>
-  </div>
-</div>
+</fieldset>
 
 <%= javascript_include_tag 'validate_logo_size' %>

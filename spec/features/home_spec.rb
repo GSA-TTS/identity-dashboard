@@ -23,14 +23,19 @@ feature 'Home' do
     scenario 'page should have sandbox logo in non-prod-like environments' do
       visit root_path
 
-      expect(page.find('.usa-logo__img')['src']).to have_content(/LG-PP-Sandbox-[a-z 0-9]*.svg/)
+      brand = page.find('.portal-brand')
+      expect(brand['aria-label']).to eq('Login.gov Partner Portal Sandbox, home')
+      expect(brand).to have_css('svg[aria-hidden="true"]')
+      expect(brand).to have_content('Sandbox')
     end
 
     scenario 'page should have production logo in prod-like environments' do
       allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
       visit root_path
 
-      expect(page.find('.usa-logo__img')['src']).to have_content(/LG-PP-Production-[a-z 0-9]*.svg/)
+      brand = page.find('.portal-brand')
+      expect(brand['aria-label']).to eq('Login.gov Partner Portal Production, home')
+      expect(brand).to have_content('Production')
     end
   end
 
@@ -49,8 +54,7 @@ feature 'Home' do
 
     context 'should see admin nav menu items' do
       scenario 'on all envs' do
-        expect(page).to have_button('Admin')
-        click_on 'Admin'
+        expect(page).to have_css('#nav-admin-label', text: 'Admin')
         all_configs = find_link 'All configurations'
         expect(all_configs['href']).to eq(service_providers_all_path)
         all_users = find_link 'Users'
@@ -70,7 +74,6 @@ feature 'Home' do
       scenario 'on sandbox' do
         allow(IdentityConfig.store).to receive(:prod_like_env).and_return(false)
         visit root_path
-        click_on 'Admin'
         user_csv_link = find_link 'User permissions report'
         expect(user_csv_link['href']).to eq(internal_reports_user_permissions_path(format: 'csv'))
         extracts = find_link 'Configuration extraction'
@@ -80,7 +83,6 @@ feature 'Home' do
       scenario 'on production' do
         allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
         visit root_path
-        click_on 'Admin'
         salesforce_link = find_link 'Salesforce connection'
         expect(salesforce_link['href']).to eq(salesforce_path)
       end
@@ -101,16 +103,20 @@ feature 'Home' do
     end
 
     scenario 'should see manage teams and not see manage users' do
-      expect(page).to_not have_button('Admin')
+      expect(page).to_not have_css('#nav-admin-label')
       expect(page).to have_content(I18n.t('headings.welcome'))
     end
 
     scenario 'can click on checklist accordion', :js do
-      expect(page).to have_css('.usa-accordion > button[aria-expanded="false"]')
+      checklist_button = '#home-register-checklist-accordion .usa-accordion__button'
+      checklist_button_collapsed = "#{checklist_button}[aria-expanded=\"false\"]"
+      checklist_button_expanded = "#{checklist_button}[aria-expanded=\"true\"]"
+
+      expect(page).to have_css(checklist_button_collapsed)
       expect(page).to_not have_content('Data you need')
       click_on 'checklist'
-      expect(page).to have_css('.usa-accordion > button[aria-expanded="true"]')
-      expect(page).to_not have_css('.usa-accordion > button[aria-expanded="false"]')
+      expect(page).to have_css(checklist_button_expanded)
+      expect(page).to_not have_css(checklist_button_collapsed)
       expect(page).to have_content('Data you need')
     end
 

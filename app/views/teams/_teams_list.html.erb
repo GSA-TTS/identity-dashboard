@@ -1,45 +1,42 @@
-<% @teams.each do |team| %>
-  <div class="lg-card margin-bottom-3">
-    <div class="grid-row flex-row flex-align-end">
-      <div class="tablet:grid-col-10">
-        <h2 class="margin-y-05">
-          <%= link_to team.name, team_path(team), class: 'text-primary text-no-underline' %>
-        </h2>
+<ul class="portal-card-list">
+  <% @teams.each do |team| %>
+    <li>
+      <%= render NDS::CardComponent.new(class: 'portal-card') do %>
+        <div class="portal-card__header">
+          <h2><%= link_to team.name, team_path(team), class: 'link' %></h2>
+          <% if policy(team).edit? %>
+            <%= render NDS::ButtonComponent.new(url: edit_team_path(team), variant: :secondary, size: :md, 'aria-label': "Edit #{team.name}").with_content('Edit') %>
+          <% end %>
+        </div>
         <% if current_user.logingov_staff? %>
-          <p class="margin-0">
-            <strong>Team UUID:</strong> <%= team.uuid %>
-          </p>
+          <p><strong>Team UUID:</strong> <span class="portal-mono"><%= team.uuid %></span></p>
         <% end %>
-        <p class="margin-0">
-          <strong>Agency:</strong> <%= team&.agency&.name %>
-        </p>
-        <p class="margin-0">
-          <%= team.description %>
-        </p>
-        <p class="margin-y-2">
-          <strong class="display-block">
-            <%= 'Configuration'.pluralize(team.service_providers.count) %>
-            <%= "[#{team.service_providers.count}]:" %>
-          </strong>
-          <% team.service_providers.each do |service_provider| %>
-            <%= link_to service_provider.friendly_name, service_provider, class: "usa-button usa-button--inverse usa-button--tiny margin-top-1" %>
+        <p><strong>Agency:</strong> <%= team&.agency&.name %></p>
+        <% if team.description.present? %>
+          <p><%= team.description %></p>
+        <% end %>
+        <div>
+          <p><strong><%= 'Configuration'.pluralize(team.service_providers.count) %> [<%= team.service_providers.count %>]:</strong></p>
+          <% if team.service_providers.any? %>
+            <ul class="portal-chip-list">
+              <% team.service_providers.each do |service_provider| %>
+                <li><%= link_to service_provider.friendly_name, service_provider, class: 'usa-button usa-button--tertiary usa-button--sm' %></li>
+              <% end %>
+            </ul>
           <% end %>
-        </p>
-        <p class="margin-y-2">
-          <strong class="display-block">
-            <%= 'User'.pluralize(team.users.count) %>
-            <%= "[#{team.users.count}]" if team.users.count > 1 %><%= ":" if team.users.count > 1 && current_user.logingov_admin? %>
-          </strong>
-          <% if current_user.logingov_staff? %>
-            <%= team.users.map{ |user| user.email}.join(", ") %>
-          <% end %>
-        </p>
-      </div>
-      <% if policy(team).edit? %>
-        <div class="tablet:grid-col-2 text-right">
-          <%= link_to 'Edit', edit_team_path(team), class: 'usa-button usa-button--outline display-block margin-bottom-1' %>
+        </div>
+        <div>
+          <p>
+            <strong>
+              <%= 'User'.pluralize(team.users.count) %>
+              <%= "[#{team.users.count}]" if team.users.count > 1 %><%= ':' if team.users.count > 1 && current_user.logingov_admin? %>
+            </strong>
+            <% if current_user.logingov_staff? %>
+              <%= team.users.map { |user| user.email }.join(', ') %>
+            <% end %>
+          </p>
         </div>
       <% end %>
-    </div>
-  </div>
-<% end %>
+    </li>
+  <% end %>
+</ul>

@@ -1,38 +1,43 @@
-<div class="usa-accordion">
-  <button class="usa-accordion__button margin-top-105" aria-expanded="false" aria-controls="versions">
-    <h3 id="versionToggle" class="usa-accordion__heading">Version History (<%= versions.count %>) </h3>
-  </button>
-  <div id="versions" class="usa-accordion__content">
-  <% versions.each do |v| %>
-    <div class="event" id="<%= "version-#{v.id}" %>">
-      <div id="<%= "version-#{v.id}-summary" %>">
-        <h4 class="margin-0">Action: <%= v.event.capitalize %></h4>
-        <h5 class="margin-0">By: <%= v.whodunnit %></h5>
-      </div>
-      <h5 class="margin-0">At: <%= v.created_at %></h5>
-      <% if v.event != 'create' %>
-        <table class="usa-table width-full" aria-labelledby="<%= "version-#{v.id}-summary" %>">
-          <thead>
-            <tr>
-              <th scope="col">Field</th>
-              <th scope="col">Previous Value</th>
-              <th scope="col">Updated Value</th>
-            </tr>
-          </thead>
-        <% v.object_changes.each do |field, (before, after)| %>
-          <% if field != 'updated_at' %>
-              <tbody>
-                <tr>
-                  <td><%= field %></td>
-                  <td><%= before %></td>
-                  <td><%= after %></td>
-                </tr>
-              </tbody>
+<section class="portal-section" aria-labelledby="versionToggle">
+  <div class="usa-accordion usa-accordion--bordered">
+    <h2 class="usa-accordion__heading" id="versionToggle">
+      <button type="button" class="usa-accordion__button" aria-expanded="false" aria-controls="versions">
+        Version History (<%= versions.count %>)
+      </button>
+    </h2>
+    <div id="versions" class="usa-accordion__content">
+      <% versions.each do |v| %>
+        <div class="event portal-version" id="<%= "version-#{v.id}" %>">
+          <div id="<%= "version-#{v.id}-summary" %>">
+            <h3 class="portal-subheading">Action: <%= v.event.capitalize %></h3>
+            <p><strong>By:</strong> <%= v.whodunnit %> &middot; <strong>At:</strong> <%= v.created_at %></p>
+          </div>
+          <% if v.event != 'create' %>
+            <div class="portal-table-wrap">
+              <table class="usa-table" aria-labelledby="<%= "version-#{v.id}-summary" %>">
+                <thead>
+                  <tr>
+                    <th scope="col">Field</th>
+                    <th scope="col">Previous Value</th>
+                    <th scope="col">Updated Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% v.object_changes.each do |field, (before, after)| %>
+                    <% if field != 'updated_at' %>
+                      <tr>
+                        <th scope="row"><%= field %></th>
+                        <td class="text-wrap"><%= before %></td>
+                        <td class="text-wrap"><%= after %></td>
+                      </tr>
+                    <% end %>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
           <% end %>
-        <% end %>
-        </table>
+        </div>
       <% end %>
     </div>
-  <% end %>
   </div>
-</div>
+</section>

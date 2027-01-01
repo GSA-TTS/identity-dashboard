@@ -7,39 +7,33 @@
   selected [String] optional. ID of pre-selected option
   prompt [String] optional. Default null-value option name
  %>
-<div class="wizard-field select analytic_<%= name.downcase %> tablet:grid-col-4">
-  <div class="usa-label__group">
-    <label class="usa-label select <%= 'required usa-input-required' if required %>"
-           for="analytic_<%= name.downcase %>">
-      <%= label %>
-      <% if required %>
-        <abbr class="text-secondary-dark" title="required">*</abbr>
-      <% end %>
-    </label>
-  </div>
-  <div class="usa-input__container">
-    <select class="block col-12 select usa-select <%= 'required' if required %>"
-            aria-invalid="false"
-            name="analytic[<%= name.downcase %>]"
-            id="analytic_<%= name.downcase %>"
-            <% if required %>
-              required
-              aria-required="true"
-            <% end %>
-    >
-      <% if defined?(prompt) && prompt %>
-        <option value="" data-controls="<%= all_controls if defined? all_controls %>">
-          <%= prompt %>
-        </option>
-      <% end %>
-      <% collection.each do |col| %>
-        <option value="<%= col[:id] %>"
-                <%= 'selected' if defined?(selected) && selected == col[:id].to_s %>
-                <%# adding an empty item allows for placeholder options %>
-                data-controls="<%= col[:controls] + ',' %>">
-          <%= col[:title] %>
-        </option>
-      <% end %>
-    </select>
-  </div>
+<div class="portal-field usa-form-group analytic_<%= name.downcase %>">
+  <label class="usa-label" for="analytic_<%= name.downcase %>">
+    <%= label %>
+    <% if required %>
+      <abbr class="portal-required" title="required">*</abbr>
+    <% end %>
+  </label>
+  <select class="usa-select"
+          name="analytic[<%= name.downcase %>]"
+          id="analytic_<%= name.downcase %>"
+          <% if required %>
+            required
+            aria-required="true"
+          <% end %>
+  >
+    <% if defined?(prompt) && prompt %>
+      <option value="" data-controls="<%= all_controls if defined? all_controls %>">
+        <%= prompt %>
+      </option>
+    <% end %>
+    <% collection.each do |col| %>
+      <option value="<%= col[:id] %>"
+              <%= 'selected' if defined?(selected) && selected == col[:id].to_s %>
+              <%# adding an empty item allows for placeholder options %>
+              data-controls="<%= col[:controls] + ',' %>">
+        <%= col[:title] %>
+      </option>
+    <% end %>
+  </select>
 </div>

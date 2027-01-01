@@ -1,0 +1,23 @@
+<%= tag.dialog(
+      id:,
+      class: css_class,
+      aria: { labelledby: title_id, describedby: (description_id if description.present?) },
+    ) do %>
+  <div class="modal__body">
+    <div class="modal__heading">
+      <h2 id="<%= title_id %>" class="modal__title"><%= title %></h2>
+      <button type="button" class="usa-button usa-button--secondary usa-button--icon-only modal__close" data-close-modal aria-label="<%= t('nds.modal.close') %>">
+        <%= render NDS::IconComponent.new(icon: :close, size: 20) %>
+      </button>
+    </div>
+    <div class="modal__content">
+      <% if description.present? %>
+        <p id="<%= description_id %>" class="modal__description"><%= description %></p>
+      <% end %>
+      <%= content %>
+      <% if footer? %>
+        <div class="modal__actions"><%= footer %></div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

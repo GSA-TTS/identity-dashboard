@@ -1,23 +1,21 @@
-<fieldset class="usa-fieldset">
+<fieldset class="portal-fieldset portal-stack">
+  <legend class="usa-sr-only">Team details</legend>
   <%= form.input :name,
-    label: "Name",
+    label: 'Name',
     required: true,
-    label_html: { class: 'usa-label usa-input-required' },
-    input_html: { class: 'usa-input', aria: { invalid: false } }
-  %>
+    input_html: { class: 'usa-input' } %>
 
   <%= form.input :agency_id,
-                 input_html: { class: 'usa-select usa-input--error', aria: { invalid: false } },
+                 as: :usa_collection_select,
                  collection: @agencies,
                  prompt: '- Select an agency -',
-                 label: 'Agency'.html_safe,
-                 label_html: { class: 'usa-input-required'},
-                 hint: "The federal agency you would like this team to be assigned to.<p class='margin-0'>#{ extra_message }".html_safe,
+                 label: 'Agency',
+                 hint: safe_join(['The federal agency you would like this team to be assigned to.', (tag.br + extra_message if extra_message.present?)].compact),
                  error: 'Agency must be selected',
                  required: agency_required %>
 
   <%= form.input :description,
-                 label: "Description".html_safe,
-                 label_html: { class: 'usa-label margin-top-2' },
-                 input_html: { class: 'usa-textarea' } %>
+                 as: :usa_textarea,
+                 label: 'Description',
+                 required: false %>
 </fieldset>

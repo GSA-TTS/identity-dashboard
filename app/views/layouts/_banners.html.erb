@@ -1,0 +1,10 @@
+<%# Active banner messages written by Login.gov admins (HTML is sanitized). %>
+<% if @active_banners.present? && user_signed_in? %>
+  <div class="portal-alerts">
+    <% @active_banners.each do |banner| %>
+      <%= render NDS::AlertComponent.new(type: :info, wrap_text: false) do %>
+        <p class="usa-alert__text"><%= sanitize(banner.message) %></p>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

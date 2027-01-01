@@ -10,16 +10,14 @@
   <div class="usa-tab">
     <button type="button"
             id="usa-tab-button"
-            class="usa-tab__accordion usa-button--unstyled"
+            class="usa-tab__accordion"
             aria-controls="usa-tab-list"
             aria-expanded="false"
     >
-      <p class="usa-tab__active">
+      <span class="usa-tab__active">
         <span id="usa-tab__title"><%= tab_data[0][:title] %></span>
-        <svg class="usa-icon" aria-hidden="true" focusable="false" role="img">
-          <use href="<%= asset_path "sprite.svg#expand_more" %>"></use>
-        </svg>
-      </p>
+        <%= render NDS::IconComponent.new(icon: :chevron_down, size: 20) %>
+      </span>
     </button>
     <div class="usa-tab__list default-active" id="usa-tab-list" role="tablist">
       <% tab_data.each do |tab| %>
@@ -28,9 +26,7 @@
            href="#<%= tab[:id] %>"
            role="tab"
            aria-controls="<%= tab[:id] %>"
-           aria-selected="false"><%=
-          tab[:title] 
-        %></a>
+           aria-selected="false"><%= tab[:title] %></a>
       <% end %>
     </div>
   </div>
@@ -48,4 +44,3 @@
   </div>
 </section>
 <%= javascript_include_tag 'tab_component' %>
-<%= stylesheet_link_tag 'tab_component' %>

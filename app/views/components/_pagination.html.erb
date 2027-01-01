@@ -5,11 +5,9 @@
     <% if current_page > 1 %>
       <li class="usa-pagination__item usa-pagination__arrow">
         <%= link_to path_helper.call(current_page - 1),
-            class: "usa-pagination__link usa-pagination__previous-page",
-            aria: { label: "Previous page" } do %>
-          <svg class="usa-icon" aria-hidden="true" focusable="false" role="img">
-            <use href="<%= asset_path 'sprite.svg#navigate_before' %>"></use>
-          </svg>
+            class: 'usa-pagination__link usa-pagination__previous-page',
+            aria: { label: 'Previous page' } do %>
+          <%= render NDS::IconComponent.new(icon: :chevron_left, size: 20) %>
           <span class="usa-pagination__link-text">Previous</span>
         <% end %>
       </li>
@@ -17,19 +15,20 @@
 
     <% pagination_visible_pages(current_page:, total_pages:).each do |pg| %>
       <% if pg == PaginationHelper::OVERFLOW %>
-        <li class="usa-pagination__item usa-pagination__overflow" aria-label="Ellipsis indicating non-visible pages">
-          <span>&hellip;</span>
+        <li class="usa-pagination__item usa-pagination__overflow">
+          <span aria-hidden="true">&hellip;</span>
+          <span class="usa-sr-only">Pages omitted</span>
         </li>
       <% elsif pg == current_page %>
         <li class="usa-pagination__item usa-pagination__page-no">
           <%= link_to pg, path_helper.call(pg),
-              class: "usa-pagination__button usa-current",
-              aria: { label: "Page #{pg}", current: "page" } %>
+              class: 'usa-pagination__button usa-current',
+              aria: { label: "Page #{pg}", current: 'page' } %>
         </li>
       <% else %>
         <li class="usa-pagination__item usa-pagination__page-no">
           <%= link_to pg, path_helper.call(pg),
-              class: "usa-pagination__button",
+              class: 'usa-pagination__button',
               aria: { label: "Page #{pg}" } %>
         </li>
       <% end %>
@@ -38,12 +37,10 @@
     <% if current_page < total_pages %>
       <li class="usa-pagination__item usa-pagination__arrow">
         <%= link_to path_helper.call(current_page + 1),
-            class: "usa-pagination__link usa-pagination__next-page",
-            aria: { label: "Next page" } do %>
+            class: 'usa-pagination__link usa-pagination__next-page',
+            aria: { label: 'Next page' } do %>
           <span class="usa-pagination__link-text">Next</span>
-          <svg class="usa-icon" aria-hidden="true" focusable="false" role="img">
-            <use href="<%= asset_path 'sprite.svg#navigate_next' %>"></use>
-          </svg>
+          <%= render NDS::IconComponent.new(icon: :chevron_right, size: 20) %>
         <% end %>
       </li>
     <% end %>

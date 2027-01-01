@@ -2,61 +2,60 @@
 <div class="wizard-main">
   <%= wizard_form do |form| %>
     <fieldset class="wizard-field json optional service_provider_logo_file">
-      <legend class="usa-sr-only"><%= t('simple_form.labels.service_provider.logo_file') %></legend>
-      <div class="usa-label__group">
-        <p class="usa-label"><%= t('simple_form.labels.service_provider.logo_file') %></p>
+      <div class="wizard-field__guidance">
+        <legend class="usa-label"><%= t('simple_form.labels.service_provider.logo_file') %></legend>
         <%= form.hint t('service_provider_form.logo') %>
       </div>
-      <div class="usa-input__container">
+      <div class="wizard-field__control">
         <% if form.object.logo_file.attached? && form.object.logo_file.persisted? %>
-          <p class="font-mono-xs margin-top-0" name="logo_file">
-            <%= image_tag url_for(form.object.logo_file), height: '120px' %>
+          <p class="portal-file__current" name="logo_file">
+            <%= image_tag url_for(form.object.logo_file), height: '120px', alt: t('service_provider_form.current_logo_alt') %>
           </p>
         <% end %>
-        <div class="lg-card margin-top-2">
+        <div class="portal-file">
           <%= form.file_field :logo_file,
                             class: 'input-file logo-input-file',
                             accept: sp_valid_logo_mime_types %>
-          <p class="usa-label"><%= I18n.t('service_provider_form.logo_input') %></p>
-          <p <%= "class='usa-error-message'" if form.object.errors[:logo_file].present? %> id="logo-upload-error">
+          <p class="usa-hint"><%= I18n.t('service_provider_form.logo_input') %></p>
+          <p <%= "class='usa-error-message'" if form.object.errors[:logo_file].present? %> id="logo-upload-error" role="alert">
             <% if form.object.errors[:logo_file].present? %>
-              <%= form.object.errors[:logo_file].join('|') %>
+              <%= render NDS::IconComponent.new(icon: :error, size: 20) %>
+              <span><%= form.object.errors[:logo_file].join('|') %></span>
             <% end %>
           </p>
           <%= form.label :logo_file,
                           label: accessible_label(form, 'Choose a file', :logo_file),
-                          class: 'usa-button',
+                          class: 'usa-button usa-button--secondary usa-button--md',
                           id: 'logo-file-button' %>
 
           <%= content_tag :div,
                           "No new file selected",
-                          class: 'logo-preview margin-top-4' %>
+                          class: 'logo-preview portal-file__name' %>
         </div>
       </div>
     </fieldset>
 
     <fieldset class="wizard-field file service_provider_logo_file" id="certificate-container">
-      <legend class="usa-sr-only"><%= t('simple_form.labels.service_provider.upload_certificate') %></legend>
-      <div class="usa-label__group">
-        <p class="usa-label <%= 'usa-input-required' if certs_required? %>"><%= t('simple_form.labels.service_provider.upload_certificate') %>
-          <%= t('simple_form.required.html') if certs_required? %>
-        </p>
-        <%= form.hint t('service_provider_form.certificate_html') %>
+      <div class="wizard-field__guidance">
+        <legend class="usa-label"><%= t('simple_form.labels.service_provider.upload_certificate') %>
+          <%= certs_required? ? t('simple_form.required.html') : tag.span('(optional)', class: 'portal-optional') %>
+        </legend>
+        <p class="usa-hint"><%= t('service_provider_form.certificate_html') %></p>
       </div>
-      <div class="usa-input__container">
-        <div class="lg-card margin-top-2">
-          <p class="usa-label"><%= I18n.t('service_provider_form.cert_input') %></p>
-
-          <div class="clearfix">
-            <p class="<%= 'usa-error-message' if form.object.errors[:certs].present? %> js-pem-input-error-message">
-              <%= form.object.errors[:certs].to_sentence.presence %>
-            </p>
-            <%= form.file_field :cert, class: 'input-file js-pem-input' %>
-            <label class="usa-button file-input-button" for="wizard_step_cert">
-              <%= t('simple_form.labels.service_provider.cert_file') %>
-            </label>
-          </div>
-          <div class="margin-top-4 js-pem-file-name"></div>
+      <div class="wizard-field__control">
+        <div class="portal-file">
+          <p class="usa-hint"><%= I18n.t('service_provider_form.cert_input') %></p>
+          <p class="<%= 'usa-error-message' if form.object.errors[:certs].present? %> js-pem-input-error-message" role="alert">
+            <% if form.object.errors[:certs].present? %>
+              <%= render NDS::IconComponent.new(icon: :error, size: 20) %>
+              <span><%= form.object.errors[:certs].to_sentence %></span>
+            <% end %>
+          </p>
+          <%= form.file_field :cert, class: 'input-file js-pem-input' %>
+          <label class="usa-button usa-button--secondary usa-button--md file-input-button" for="wizard_step_cert">
+            <%= t('simple_form.labels.service_provider.cert_file') %>
+          </label>
+          <div class="js-pem-file-name portal-file__name"></div>
         </div>
         <%= content_tag 'p', t('service_provider_form.certificate_example_html'), class: 'usa-hint' %>
         <pre tabindex="0"><code><%=
@@ -74,27 +73,24 @@
     <% valid_certificates = form.object.certificates.select { |c| c.is_a?(ServiceProviderCertificate) } %>
     <% if valid_certificates.any? %>
       <fieldset class="wizard-field file service_provider_logo_file" id="certificate-container">
-        <legend class="usa-sr-only"><%= t('simple_form.labels.service_provider.public_certificate') %></legend>
-        <div class="usa-label__group">
-          <p class="usa-label"><%= t('simple_form.labels.service_provider.public_certificate') %></p>
+        <div class="wizard-field__guidance">
+          <legend class="usa-label"><%= t('simple_form.labels.service_provider.public_certificate') %></legend>
           <%= form.hint t("service_provider_form.public_certificate_#{show_saml_options? ? 'saml' : 'oidc'}_html") %>
         </div>
-        <div class="usa-input__container">
+        <div class="wizard-field__control">
           <% valid_certificates.each do |certificate| %>
             <%= render 'service_providers/certificate', certificate: certificate do %>
-              <div class="usa-alert usa-alert--warning usa-alert--no-icon" >
-                <div class="usa-alert__body">
-                  <%= check_box_tag "wizard_step[remove_certificates][#{certificate.serial}]",
-                                    certificate.serial,
-                                    false,
-                                    name: "wizard_step[remove_certificates][]",
-                                    class: 'usa-checkbox__input' %>
-                  <%= content_tag :label,
-                                  for: "wizard_step_remove_certificates_#{certificate.serial}",
-                                  class: 'usa-checkbox__label' do %>
-                    <%= t('simple_form.labels.service_provider.remove_cert') %>
-                  <% end %>
-                </div>
+              <div class="checkbox">
+                <%= check_box_tag "wizard_step[remove_certificates][#{certificate.serial}]",
+                                  certificate.serial,
+                                  false,
+                                  name: "wizard_step[remove_certificates][]",
+                                  class: 'checkbox__input' %>
+                <%= content_tag :label,
+                                for: "wizard_step_remove_certificates_#{certificate.serial}",
+                                class: 'checkbox__label' do %>
+                  <%= t('simple_form.labels.service_provider.remove_cert') %>
+                <% end %>
               </div>
             <% end %>
           <% end %>

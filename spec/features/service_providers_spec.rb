@@ -519,10 +519,10 @@ allow_label_click: true)
 
       choose('service_provider_identity_protocol_openid_connect_private_key_jwt',
              allow_label_click: true)
-      expect(page).to have_css('#certificates-label.usa-input-required')
+      expect(page).to have_css('#certificates-label .private-key-jwt-fields', visible: :visible)
 
       choose('service_provider_identity_protocol_openid_connect_pkce', allow_label_click: true)
-      expect(page).to_not have_css('#certificates-label.usa-input-required')
+      expect(page).to_not have_css('#certificates-label .private-key-jwt-fields', visible: :visible)
     end
 
     scenario 'IAL1 attributes shown when IAL1 is selected', :js do
@@ -860,7 +860,7 @@ allow_label_click: true)
       end
 
       scenario 'removing existing certificate' do
-        within(page.find('.lg-card', text: existing_serial)) do
+        within(page.find('.portal-certificate', text: existing_serial)) do
           check 'Remove this certificate'
         end
         click_on 'Update'

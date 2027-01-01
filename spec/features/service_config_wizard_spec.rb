@@ -62,7 +62,7 @@ feature 'Service Config Wizard' do
       }
       visit new_service_config_wizard_path
       click_on 'Next' # Skip the intro page
-      current_step = find('.step-indicator__step--current')
+      current_step = find('[aria-current="step"]')
       expect(current_step.text).to match(t('service_provider_form.wizard_steps.settings'))
       fill_in('Configuration name', with: config_name)
       fill_in('Friendly name', with: test_name)
@@ -70,11 +70,11 @@ feature 'Service Config Wizard' do
       select(team_to_pick.name, from: 'Team')
       click_on 'Next'
       expect(logger_double).to_not have_received(:wizard_back_pressed)
-      current_step = find('.step-indicator__step--current')
+      current_step = find('[aria-current="step"]')
       expect(current_step.text).to match(t('service_provider_form.wizard_steps.protocol'))
       click_on 'Back'
       expect(logger_double).to have_received(:wizard_back_pressed)
-      current_step = find('.step-indicator__step--current')
+      current_step = find('[aria-current="step"]')
       expect(current_step.text).to match(t('service_provider_form.wizard_steps.settings'))
       expect(find('#wizard_step_friendly_name').value).to eq(test_name)
       click_on 'Next' # /protocol
@@ -294,17 +294,17 @@ feature 'Service Config Wizard' do
         }
         visit new_service_config_wizard_path
         click_on 'Next' # Skip the intro page
-        current_step = find('.step-indicator__step--current')
+        current_step = find('[aria-current="step"]')
         expect(current_step.text).to match(t('service_provider_form.wizard_steps.settings'))
         fill_in('Configuration name', with: config_name)
         fill_in('Friendly name', with: test_name)
         team_to_pick = logingov_admin.teams.sample
         select(team_to_pick.name, from: 'Team')
         click_on 'Next'
-        current_step = find('.step-indicator__step--current')
+        current_step = find('[aria-current="step"]')
         expect(current_step.text).to match(t('service_provider_form.wizard_steps.protocol'))
         click_on 'Back'
-        current_step = find('.step-indicator__step--current')
+        current_step = find('[aria-current="step"]')
         expect(current_step.text).to match(t('service_provider_form.wizard_steps.settings'))
         expect(find('#wizard_step_friendly_name').value).to eq(test_name)
         click_on 'Next' # /protocol

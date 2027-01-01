@@ -5,18 +5,19 @@
   @param inputs [Hash] where key is the label and value is the input value
   @param disabled [Boolean] whether this input is disabled
 %>
-<div class="usa-checkbox" aria-describedby="<%= describedby %>">
+<div class="checkbox-group" role="group" aria-labelledby="<%= describedby %>">
   <% if form.object.errors[db_fieldname].present? %>
     <p class="usa-error-message js-bundle-input-error-message">
-      <%= form.object.errors[db_fieldname].to_sentence.presence %>
+      <%= render NDS::IconComponent.new(icon: :error, size: 20) %>
+      <span><%= form.object.errors[db_fieldname].to_sentence.presence %></span>
     </p>
   <% end %>
   <%= form.collection_check_boxes(db_fieldname,
                                   inputs,
                                   :last, :first,
                                   item_wrapper_tag: :div,
-                                  item_wrapper_class: 'checkbox__container') do |b| %>
-    <%= b.check_box class: "usa-checkbox__input", disabled: %>
-    <%= b.label class: "usa-checkbox__label" %>
+                                  item_wrapper_class: 'checkbox checkbox__container') do |b| %>
+    <%= b.check_box class: 'checkbox__input', disabled: %>
+    <%= b.label class: 'checkbox__label' %>
   <% end %>
 </div>

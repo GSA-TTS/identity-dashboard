@@ -85,7 +85,7 @@ RSpec.describe 'layouts/mailer.html.erb' do
 
   it 'embeds the email CSS in the layout instead of linking a stylesheet' do
     expect(rendered).to include('<style type="text/css">')
-    expect(rendered).to include('background-color: #ebf3fa')
+    expect(rendered).to include('background-color: #f5f9fc')
     expect(rendered).to include('.portal-name')
     expect(rendered).to include('.environment-badge')
     expect(rendered).to include('.summary-lead')

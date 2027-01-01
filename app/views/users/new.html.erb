@@ -1,8 +1,10 @@
 <%= page_heading 'New user' %>
 
-<%= simple_form_for(@user,
-    html: { autocomplete: 'off' },
-    url: users_path) do |form| %>
+<%= simple_form_for(@user, html: { autocomplete: 'off', class: 'portal-form usa-form' }, url: users_path) do |form| %>
+  <%= render 'shared/form_errors', form: form %>
   <%= render 'form', form: form %>
-  <%= form.button :submit, 'Create', :class => "usa-button margin-top-3" %>
+  <div class="portal-actions">
+    <%= form.button :submit, 'Create', class: 'usa-button' %>
+    <%= link_to 'Cancel', users_path, class: 'usa-button usa-button--tertiary' %>
+  </div>
 <% end %>

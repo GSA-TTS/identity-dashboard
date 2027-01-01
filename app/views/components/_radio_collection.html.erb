@@ -6,13 +6,14 @@
   @param disabled [Boolean] whether this input is disabled
   @param default [String] to pre-select radio option
 %>
-<ul class="usa-input-list" aria-describedby="<%= describedby %>">
-  <%= form.collection_radio_buttons(db_fieldname,
-                                    inputs,
-                                    :last, :first,
-                                    item_wrapper_tag: :li,
-                                    checked: default) do |b| %>
-    <%= b.radio_button(class: "usa-radio__input", disabled:) %>
-    <%= b.label(class: "usa-radio__label") %>
+<div class="radio-group" role="radiogroup" aria-labelledby="<%= describedby %>">
+  <%= hidden_field_tag "#{form.object_name}[#{db_fieldname}]", '', id: nil, autocomplete: 'off' %>
+  <% inputs.each do |text, value| %>
+    <div class="radio">
+      <% radio_options = { class: 'radio__input', disabled: } %>
+      <% radio_options[:checked] = (default.to_s == value.to_s) if local_assigns[:default].present? %>
+      <%= form.radio_button(db_fieldname, value, **radio_options) %>
+      <%= form.label(db_fieldname, text, value:, class: 'radio__label') %>
+    </div>
   <% end %>
-</ul>
+</div>

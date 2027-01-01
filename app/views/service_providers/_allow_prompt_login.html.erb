@@ -1,4 +1,1 @@
-<h2>
-  <label for="allow_prompt_login"><code>prompt=login</code> Enabled:</label>
-  <span class="font-mono-xs"><%= service_provider.allow_prompt_login? %></span>
-</h2>
+<%= render 'detail', label: 'prompt=login Enabled:', value: service_provider.allow_prompt_login?.to_s %>

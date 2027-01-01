@@ -20,3 +20,7 @@
 #   inflect.acronym 'URI'
 #   inflect.acronym 'URL'
 # end
+
+ActiveSupport::Inflector.inflections(:en) do |inflect|
+  inflect.acronym 'NDS'
+end

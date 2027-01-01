@@ -21,11 +21,13 @@ RSpec.describe WizardFieldsetComponent, type: :component do
     expect(render.text).to include('SAML')
 
     # Need to compare like with like or otherwise this test may fail for unimportant reasons
-    expected_html = '<p class="usa-hint">' +
+    expected_html = '<p class="usa-hint" id="identity_protocol-description">' +
                     t('service_provider_form.identity_protocol_html') +
                     '</p>'
     expected_html = Nokogiri.parse(expected_html).children
     expect(render.to_s).to include(expected_html.to_s)
+    expect(render.css('legend.usa-label').text).to include('Identity Protocol')
+    expect(render.css('fieldset[aria-describedby="identity_protocol-description"]')).to be_present
   end
 
   it 'can use an arbitrary description' do
@@ -40,11 +42,11 @@ RSpec.describe WizardFieldsetComponent, type: :component do
     expect(render.text).to include('SAML')
 
     # Need to compare like with like or otherwise this test may fail for unimportant reasons
-    default_html = '<p class="usa-hint">' +
+    default_html = '<p class="usa-hint" id="identity_protocol-description">' +
                    t('service_provider_form.identity_protocol_html') +
                    '</p>'
     default_html = Nokogiri.parse(default_html).children
-    override_html = '<p class="usa-hint">' +
+    override_html = '<p class="usa-hint" id="identity_protocol-description">' +
                     t('service_provider_form.certificate') +
                     '</p>'
     override_html = Nokogiri.parse(override_html).children

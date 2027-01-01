@@ -7,15 +7,12 @@
   <% elsif last_step? %>
     <%= form.submit last_step_message, class: 'usa-button' %>
     <% if show_cancel? %>
-      <%= form.submit 'Cancel', class: 'usa-button usa-button--unstyled' %>
+      <%= form.submit 'Cancel', class: 'usa-button usa-button--tertiary' %>
     <% end %>
   <% else %>
     <%= form.submit 'Next', class: 'usa-button' %>
   <% end %>
   <% unless first_step? %>
-    <%= link_to 'Back',
-                previous_wizard_path,
-                class: 'usa-button usa-button--outline',
-                role: 'button' %>
+    <%= link_to 'Back', previous_wizard_path, class: 'usa-button usa-button--secondary' %>
   <% end %>
 </div>

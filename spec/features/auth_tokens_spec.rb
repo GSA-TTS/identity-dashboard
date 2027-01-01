@@ -51,7 +51,7 @@ feature 'Auth tokens' do
       click_on 'Create new token'
       expect(page).to have_current_path(auth_tokens_path)
       expect(page).to have_content('Please copy your token')
-      button = find '.text-to-clipboard-wrapper button'
+      button = find 'lg-clipboard-button button'
       button.click
       copied_text = page.evaluate_async_script('navigator.clipboard.readText().then(arguments[0])')
       expect(logingov_admin.auth_token).to be_valid_token(copied_text)

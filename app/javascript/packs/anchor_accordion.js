@@ -4,9 +4,9 @@
     const idFromHash = urlHash.match(/^(#[A-Za-z0-9_-]+)$/);
     if (idFromHash) {
       const accordionHeading = document.querySelector(
-        `${idFromHash[1]}.usa-accordion__heading > button`,
+        `${idFromHash[1]} .usa-accordion__button`,
       );
-      if (accordionHeading) {
+      if (accordionHeading && accordionHeading.getAttribute('aria-expanded') !== 'true') {
         accordionHeading.click();
       }
     }

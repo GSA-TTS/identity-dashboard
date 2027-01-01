@@ -1,8 +1,10 @@
-<fieldset class="usa-fieldset usa_collection_select" id="reports_form">
+<fieldset class="portal-fieldset" id="reports_form">
+  <legend class="usa-sr-only">Report options</legend>
   <% unless @graphs_ready %>
-    <p class="margin-bottom-0">Choose from the dropdowns to see a report.</p>
+    <p class="portal-lead">Choose from the dropdowns to see a report.</p>
   <% end %>
-  <div class="grid-row grid-gap-2">
+  <p class="portal-required-legend"><%= t('nds.form.required_legend') %></p>
+  <div class="portal-report-selects">
     <%= render partial: 'report_select_input', locals: {
       name: 'team',
       label: I18n.t('reports.inputs.labels.team'),

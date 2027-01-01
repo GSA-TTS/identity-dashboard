@@ -1,4 +1,4 @@
-# A radio button input collection component for SimpleForm
+# A radio button input collection component for SimpleForm, rendered as an NDS radio group.
 class RadioCollectionComponent < ViewComponent::Base
   attr_reader :form, :describedby, :model_method, :inputs, :default, :disabled
 
@@ -25,11 +25,11 @@ class RadioCollectionComponent < ViewComponent::Base
 
   def button_and_label_for(input)
     label = if IdentityConfig.store.prod_like_env
-              label_with_prod_description(input)
+              label_with_description(input, "#{input.value}_prod_description")
             elsif @additional_descriptions
-              label_with_extra_description(input)
+              label_with_description(input, "#{input.value}_description")
             else
-              input.label(class: 'usa-radio__label')
+              input.label(class: 'radio__label')
             end
     button_for(input) + label
   end
@@ -37,28 +37,23 @@ class RadioCollectionComponent < ViewComponent::Base
   private
 
   def button_for(input)
-    input.radio_button(class: 'usa-radio__input', disabled: disabled)
+    # The disabled state only applies to fields that can't be changed; submit buttons are never
+    # disabled.
+    input.radio_button(class: 'radio__input', disabled: disabled)
   end
 
-  def html_label(input)
-    input.label(class: 'usa-radio__label strong') do
-      "<strong>#{sanitize input.text}</strong>".html_safe
+  # The use of `html_safe` is acceptable here because the label text is escaped and the
+  # description comes from our own translation files.
+  def label_with_description(input, key)
+    description = sanitize I18n.t("#{form.object.class.to_s.tableize}.#{key}")
+    input.label(class: 'radio__label') do
+      safe_join(
+        [
+          tag.span(input.text, class: 'radio__label-text'),
+          tag.span(description, class: 'radio__label-description'),
+        ],
+        ' ',
+      )
     end
-  end
-
-  # The use of `html_safe` should be good here because all other strings are either
-  # defined statically or sanitized.
-  def label_with_extra_description(input)
-    label = html_label(input)
-    description = sanitize I18n.t("#{form.object.class.to_s.tableize}.#{input.value}_description")
-    "#{label} #{description}".html_safe
-  end
-
-  def label_with_prod_description(input)
-    label = html_label(input)
-    description = sanitize I18n.t(
-      "#{form.object.class.to_s.tableize}.#{input.value}_prod_description",
-    )
-    "#{label} #{description}".html_safe
   end
 end

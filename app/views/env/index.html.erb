@@ -1,37 +1,25 @@
-<div class="grid-container padding-y-8">
-  <%= page_heading 'Environments status' %>
-  <% @deploy_statuses.each do |environment| %>
+<%= page_heading 'Environments status' %>
+<% @deploy_statuses.each do |environment| %>
+  <h2 class="portal-heading">
+    <%= { 'prod' => 'Production', 'staging' => 'Staging', 'int' => 'Agency integration', 'dev' => 'Development' }[environment.env] %>
+  </h2>
 
-    <h2>
-    <% case environment.env %>
-    <% when 'prod' %>
-      Production
-    <% when 'staging' %>
-      Staging
-    <% when 'int' %>
-      Agency integration
-    <% when 'dev' %>
-      Development
-    <% end %>
-    </h2>
-
+  <ul class="portal-status-list">
     <% environment.statuses.each do |status| %>
-      <div>
+      <li>
         <% if status.status_class == 'deploy-success' %>
-
-          <%= image_tag 'alerts/success.svg', alt: 'success', height: '16', width: '16', :class =>'margin-bottom-neg-05', aria: { hidden: true } %>
-
+          <%= render NDS::IconComponent.new(icon: :check_circle_filled, size: 16, class: 'portal-status-icon portal-status-icon--success') %>
+          <span class="usa-sr-only">Success:</span>
         <% elsif status.status_class == 'deploy-error' %>
-
-          <%= image_tag 'alerts/error.svg', alt: 'error', height: '16', width: '16', :class =>'margin-bottom-neg-05', aria: { hidden: true } %>
-
+          <%= render NDS::IconComponent.new(icon: :error_filled, size: 16, class: 'portal-status-icon portal-status-icon--error') %>
+          <span class="usa-sr-only">Error:</span>
         <% elsif status.status_class == 'disabled' %>
-
-         <%= image_tag 'alerts/warning.svg', alt: 'disabled', height: '16', width: '16',  :class =>'margin-bottom-neg-05', aria: { hidden: true } %>
+          <%= render NDS::IconComponent.new(icon: :warning_filled, size: 16, class: 'portal-status-icon portal-status-icon--warning') %>
+          <span class="usa-sr-only">Disabled:</span>
         <% end %>
 
         <% if status.host %>
-          <%= link_to status.short_name, status.host, class: 'usa-link--external' %> —
+          <%= link_to status.short_name, status.host, class: 'link', target: '_blank', rel: 'noopener' %> —
         <% else %>
           <%= status.short_name %> —
         <% end %>
@@ -39,13 +27,12 @@
         <% if status.error %>
           <%= status.error %>
         <% else %>
-          <%= status.branch %> @ <%= link_to status.short_sha, status.commit_url, class: 'usa-link--external' %> —
+          <%= status.branch %> @ <%= link_to status.short_sha, status.commit_url, class: 'link', target: '_blank', rel: 'noopener' %> —
           <%= t 'home.deployed_by_html',
               time: time_ago_in_words(status.timestamp),
-              href: link_to(t('links.pending_changes'), status.pending_url, class: 'usa-link--external') %>
+              href: link_to(t('links.pending_changes'), status.pending_url, class: 'link', target: '_blank', rel: 'noopener') %>
         <% end %>
-      </div>
+      </li>
     <% end %>
-
-  <% end %>
-</div>
+  </ul>
+<% end %>

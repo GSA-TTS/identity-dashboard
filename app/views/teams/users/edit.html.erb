@@ -1,5 +1,5 @@
 <% content_for(:title, 'Edit team member') %>
-<h1 class="usa-display">
+<h1 class="portal-title">
   Edit user
   <% if @user.first_name && @user.last_name %>
     <%= "#{@user.first_name} #{@user.last_name} (#{@user.email})" %>
@@ -8,10 +8,10 @@
   <% end %>
 </h1>
 
-<%= simple_form_for(@team_membership, url: team_user_path(@team_membership.team, @user), html: { autocomplete: 'off' }) do |form| %>
-  <%= form.error_notification %>
-  <fieldset class="usa-fieldset margin-y-3">
-    <legend><p id="rbac_description"><%= t('team_memberships.rbac_description') %></p></legend>
+<%= simple_form_for(@team_membership, url: team_user_path(@team_membership.team, @user), html: { autocomplete: 'off', class: 'portal-form usa-form' }) do |form| %>
+  <%= render 'shared/form_errors', form: form %>
+  <fieldset class="portal-fieldset">
+    <legend class="usa-legend usa-legend--label"><span id="rbac_description"><%= t('team_memberships.rbac_description') %></span></legend>
     <%= render(RadioCollectionComponent.new(
       form: form,
       model_method: :role_name,
@@ -22,11 +22,12 @@
       additional_descriptions: true,
     )) %>
   </fieldset>
-  <% if @needs_to_confirm_partner_admin %>
-    <%= form.button :submit, 'Confirm Change', name: "confirm_partner_admin", :class => "usa-button float-left" %>
-  <% else %>
-    <%= form.button :submit, 'Update', :class => "usa-button float-left" %>
-  <% end %>
-  <%= link_to t('forms.buttons.cancel'), team_users_path(@team),
-              class: 'usa-button usa-button--outline float-left' %>
+  <div class="portal-actions">
+    <% if @needs_to_confirm_partner_admin %>
+      <%= form.button :submit, 'Confirm Change', name: 'confirm_partner_admin', class: 'usa-button' %>
+    <% else %>
+      <%= form.button :submit, 'Update', class: 'usa-button' %>
+    <% end %>
+    <%= link_to t('forms.buttons.cancel'), team_users_path(@team), class: 'usa-button usa-button--secondary' %>
+  </div>
 <% end %>

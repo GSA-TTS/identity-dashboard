@@ -1,6 +1,8 @@
-<% content_for(:title, t('headings.service_providers.all')) %>
+<%= page_heading t('headings.service_providers.all') %>
 <% if current_user.logingov_admin? && !IdentityConfig.store.prod_like_env %>
-  <%= button_to t('forms.buttons.trigger_idp_refresh'), service_providers_publish_path, method: :post, :class => "usa-button" %>
+  <div class="portal-actions">
+    <%= button_to t('forms.buttons.trigger_idp_refresh'), service_providers_publish_path, method: :post, class: 'usa-button usa-button--secondary' %>
+  </div>
 <% end %>
 
-<%= render partial: 'service_provider_table', locals: { service_providers: @service_providers, show_created_at: true } %>
+<%= render partial: 'service_provider_table', locals: { service_providers: @service_providers, show_created_at: true, headings: false } %>

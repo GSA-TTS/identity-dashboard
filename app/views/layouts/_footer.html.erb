@@ -1,11 +1,27 @@
-<footer class="footer">
-  <% if user_signed_in? %>
-    <div class="usa-footer__return-to-top">
-      <div class="grid-container">
-        <a href="#">Return to top</a>
-      </div>
+<lg-nds-page-footer>
+  <footer class="page-footer">
+    <div class="page-footer__agency">
+      <%= image_tag 'gsa-logo.svg', size: 20, alt: '', aria: { hidden: true } %>
+      <span class="page-footer__agency-name">
+        <%= link_to 'US General Services Administration', 'https://www.gsa.gov', class: 'link', target: '_blank', rel: 'noopener noreferrer' %>
+      </span>
     </div>
-  <% end %>
-  <%= render 'layouts/footer_navigation' %>
-  <%= render rendered_layout %>
-</footer>
+
+    <nav class="page-footer__actions portal-footer__links" aria-label="<%= t('footer.labels.links') %>">
+      <% [
+        ['Developer Guide', '/documentation'],
+        ['Contact', '/documentation?destination=support/#contacting-partner-support'],
+        ['Privacy & security', 'https://www.login.gov/policy/'],
+        ['Accessibility statement', 'https://www.login.gov/accessibility/'],
+        [t('footer.status'), 'https://status.login.gov'],
+        [t('footer.release_notes'), '/documentation?destination=release-notes'],
+      ].each do |text, href| %>
+        <%= link_to text, href, class: 'usa-button usa-button--quaternary usa-button--sm', target: '_blank', rel: 'noopener noreferrer' %>
+      <% end %>
+    </nav>
+  </footer>
+</lg-nds-page-footer>
+
+<% unless user_signed_in? %>
+  <%= render 'layouts/identifier' %>
+<% end %>

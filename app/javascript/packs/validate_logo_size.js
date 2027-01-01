@@ -3,7 +3,7 @@
   // Clear the error div
   const errorTag = document.getElementById("logo-upload-error");
   errorTag.classList.remove('usa-error-message');
-  errorTag.textContent = "";
+  errorTag.replaceChildren();
 
   // See https://stackoverflow.com/a/3717847
   if (!window.FileReader) {
@@ -20,7 +20,7 @@
 
     if (file.size > (50 * 1024)) { // file.size returns bytes
       errorTag.classList.add('usa-error-message');
-      errorTag.textContent = "Logo must not be larger than 50kB.";
+      errorTag.append("Logo must not be larger than 50kB.");
       // reset the input to avoid sending the file to server
       e.target.value = '';
     }

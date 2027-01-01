@@ -76,8 +76,8 @@ feature 'TeamMembership CRUD' do
       login_as(logingov_admin)
       visit new_team_path
 
-      expect(page).to have_css('.lg-step-indicator')
-      expect(page).to have_css('.step-indicator__step--current', text: 'New team')
+      expect(page).to have_css('.progress')
+      expect(page).to have_css('[aria-current="step"]', text: 'New team')
       expect(page).to have_content('Step 1 of 3')
     end
 
@@ -91,9 +91,9 @@ feature 'TeamMembership CRUD' do
       select('GSA', from: 'Agency')
       click_on 'Create team'
 
-      expect(page).to have_css('.lg-step-indicator')
-      expect(page).to have_css('.step-indicator__step--complete', text: 'New team')
-      expect(page).to have_css('.step-indicator__step--current', text: 'Add users')
+      expect(page).to have_css('.progress')
+      expect(page).to have_css('.progress__step[data-complete]', text: 'New team')
+      expect(page).to have_css('[aria-current="step"]', text: 'Add users')
       expect(page).to have_content('Step 2 of 3')
     end
 
@@ -103,8 +103,8 @@ feature 'TeamMembership CRUD' do
 
       click_on 'Create team'
 
-      expect(page).to have_css('.lg-step-indicator')
-      expect(page).to have_css('.step-indicator__step--current', text: 'New team')
+      expect(page).to have_css('.progress')
+      expect(page).to have_css('[aria-current="step"]', text: 'New team')
     end
 
     scenario 'shows on team details page with wizard param' do
@@ -113,10 +113,10 @@ feature 'TeamMembership CRUD' do
       login_as(logingov_admin)
       visit team_path(team, wizard: true)
 
-      expect(page).to have_css('.lg-step-indicator')
-      expect(page).to have_css('.step-indicator__step--complete', text: 'New team')
-      expect(page).to have_css('.step-indicator__step--complete', text: 'Add users')
-      expect(page).to have_css('.step-indicator__step--current', text: 'Team details')
+      expect(page).to have_css('.progress')
+      expect(page).to have_css('.progress__step[data-complete]', text: 'New team')
+      expect(page).to have_css('.progress__step[data-complete]', text: 'Add users')
+      expect(page).to have_css('[aria-current="step"]', text: 'Team details')
       expect(page).to have_content('Step 3 of 3')
     end
 
@@ -126,7 +126,7 @@ feature 'TeamMembership CRUD' do
       login_as(logingov_admin)
       visit team_path(team)
 
-      expect(page).to_not have_css('.lg-step-indicator')
+      expect(page).to_not have_css('.progress')
     end
   end
 
@@ -303,7 +303,7 @@ feature 'TeamMembership CRUD' do
       expect(page).to have_current_path(team_path(team))
       # Team UUID is displayed and has Copy button
       expect(page).to have_content(team.uuid)
-      expect(page).to have_content('copy UUID to clipboard')
+      expect(page).to have_button('Copy Team UUID')
       newest_event_text = find('#versions>:first-child').text
       expect(newest_event_text).to include("user_id #{user.id}")
       expect(newest_event_text).to include("By: #{logingov_admin.email}")
@@ -426,7 +426,7 @@ feature 'TeamMembership CRUD' do
 
       # Team UUID is displayed and has Copy button
       expect(page).to have_content(team.uuid)
-      expect(page).to have_content('copy UUID to clipboard')
+      expect(page).to have_button('Copy Team UUID')
 
       find("a[href='#{team_users_path(team)}']", text: 'Manage users').click
       find('.usa-button', text: 'Cancel').click

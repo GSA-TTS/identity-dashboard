@@ -1,3 +1,5 @@
+// The "add users" form: rows can be added and removed, and nothing is ever disabled. The form is
+// validated on submit; each problem gets an inline error and focus moves to the first one.
 document.addEventListener('DOMContentLoaded', function () {
   const container = document.getElementById('user-rows');
   const addButton = document.getElementById('add-user-row');
@@ -17,56 +19,43 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function clearError(input, errorEl) {
     input.classList.remove('usa-input--error');
-    input.setAttribute('aria-invalid', 'false');
+    input.removeAttribute('aria-invalid');
     errorEl.textContent = '';
     errorEl.classList.add('display-none');
   }
 
-  const submitButton = form.querySelector('input[type="submit"]');
-
-  function updateSubmitButton() {
-    const missingRole = Array.from(container.querySelectorAll('.user-row')).some(function (row) {
-      return !row.querySelector('select').value;
-    });
-    submitButton.disabled = missingRole;
-  }
-
-  function updateRemoveButtons() {
-    const onlyOneRow = container.querySelectorAll('.user-row').length <= 1;
-    container.querySelectorAll('.remove-row').forEach(function (button) {
-      button.disabled = onlyOneRow;
-    });
+  function fieldParts(input) {
+    return { input, errorEl: input.closest('.portal-field').querySelector('.usa-error-message') };
   }
 
   form.addEventListener('submit', function (event) {
-    let hasErrors = false;
+    let firstInvalid = null;
 
     container.querySelectorAll('.user-row').forEach(function (row) {
-      const emailInput = row.querySelector('input[type="email"]');
-      const emailError = emailInput.parentElement.querySelector('.usa-error-message');
-      const select = row.querySelector('select');
-      const selectError = select.parentElement.querySelector('.usa-error-message');
+      const email = fieldParts(row.querySelector('input[type="email"]'));
+      const role = fieldParts(row.querySelector('select'));
 
-      clearError(emailInput, emailError);
-      clearError(select, selectError);
+      clearError(email.input, email.errorEl);
+      clearError(role.input, role.errorEl);
 
-      if (!emailInput.value.trim()) {
-        showError(emailInput, emailError, 'Email is required');
-        hasErrors = true;
-      } else if (!emailInput.value.match(/^[^@\s]+@[^@\s]+$/)) {
-        showError(emailInput, emailError, 'Enter a valid email address');
-        hasErrors = true;
+      if (!email.input.value.trim()) {
+        showError(email.input, email.errorEl, 'Email is required');
+        firstInvalid = firstInvalid || email.input;
+      } else if (!email.input.value.match(/^[^@\s]+@[^@\s]+$/)) {
+        showError(email.input, email.errorEl, 'Enter a valid email address');
+        firstInvalid = firstInvalid || email.input;
       }
 
-      if (!select.value) {
-        showError(select, selectError, 'Access level is required');
-        hasErrors = true;
+      if (!role.input.value) {
+        showError(role.input, role.errorEl, 'Access level is required');
+        firstInvalid = firstInvalid || role.input;
       }
     });
 
-    if (hasErrors) {
+    if (firstInvalid) {
       event.preventDefault();
       event.stopPropagation();
+      firstInvalid.focus();
     }
   });
 
@@ -81,43 +70,55 @@ document.addEventListener('DOMContentLoaded', function () {
     const emailInput = newRow.querySelector('input[type="email"]');
     emailInput.value = '';
     emailInput.id = `users_${newIndex}_email`;
+    emailInput.setAttribute('aria-describedby', `${emailInput.id}_error`);
     newRow.querySelector('label[for*="_email"]').setAttribute('for', emailInput.id);
 
     const select = newRow.querySelector('select');
     select.selectedIndex = 0;
     select.id = `users_${newIndex}_role_name`;
+    select.setAttribute('aria-describedby', `${select.id}_error`);
     newRow.querySelector('label[for*="_role_name"]').setAttribute('for', select.id);
 
     newRow.setAttribute('data-row-index', newIndex);
 
-    newRow.querySelectorAll('.usa-error-message').forEach(function (el) {
+    const errors = newRow.querySelectorAll('.usa-error-message');
+    errors[0].id = `${emailInput.id}_error`;
+    errors[1].id = `${select.id}_error`;
+    errors.forEach(function (el) {
       el.textContent = '';
       el.classList.add('display-none');
     });
     newRow.querySelectorAll('.usa-input--error').forEach(function (el) {
       el.classList.remove('usa-input--error');
-      el.setAttribute('aria-invalid', 'false');
+      el.removeAttribute('aria-invalid');
     });
 
     container.appendChild(newRow);
-    updateRemoveButtons();
-    updateSubmitButton();
+    emailInput.focus();
   });
 
+  // Removing the only row clears it instead, so the button never needs to be disabled.
   container.addEventListener('click', function (event) {
     const removeButton = event.target.closest('.remove-row');
     if (!removeButton) { return; }
 
-    removeButton.closest('.user-row').remove();
-    updateRemoveButtons();
-    updateSubmitButton();
-  });
+    const rows = container.querySelectorAll('.user-row');
+    const row = removeButton.closest('.user-row');
 
-  container.addEventListener('change', function (event) {
-    if (event.target.matches('select')) {
-      updateSubmitButton();
+    if (rows.length <= 1) {
+      const email = fieldParts(row.querySelector('input[type="email"]'));
+      const role = fieldParts(row.querySelector('select'));
+      email.input.value = '';
+      role.input.selectedIndex = 0;
+      clearError(email.input, email.errorEl);
+      clearError(role.input, role.errorEl);
+      email.input.focus();
+      return;
     }
-  });
 
-  updateSubmitButton();
+    const rowIndex = Array.from(rows).indexOf(row);
+    row.remove();
+    const remaining = container.querySelectorAll('.user-row');
+    remaining[Math.min(rowIndex, remaining.length - 1)].querySelector('input[type="email"]').focus();
+  });
 });

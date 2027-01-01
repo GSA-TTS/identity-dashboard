@@ -1,0 +1,20 @@
+<div class="usa-form-group portal-copy-field">
+  <label for="<%= id %>" class="usa-label"><%= label %></label>
+  <% if hint.present? %>
+    <p id="<%= hint_id %>" class="usa-hint"><%= hint %></p>
+  <% end %>
+  <lg-clipboard-button data-nds-copy clipboard-text="<%= value %>" class="portal-copy-field__control">
+    <% if multiline %>
+      <%= tag.textarea(display_value, id:, class: 'usa-textarea', rows: 3, readonly: true, aria: { describedby: hint_id }) %>
+    <% else %>
+      <%= tag.input(id:, class: 'usa-input', value: display_value, readonly: true, aria: { describedby: hint_id }) %>
+    <% end %>
+    <button type="button" class="usa-button usa-button--secondary usa-button--md">
+      <span class="clipboard-label">
+        <span data-copy-default><%= render NDS::IconComponent.new(icon: :copy, size: 20) %> <%= t('nds.copy.button') %><span class="usa-sr-only"> <%= label %></span></span>
+        <span data-copy-confirmation hidden><%= render NDS::IconComponent.new(icon: :check, size: 20) %> <%= t('nds.copy.copied') %></span>
+      </span>
+    </button>
+    <span data-copy-status class="usa-sr-only" role="status" aria-live="polite"></span>
+  </lg-clipboard-button>
+</div>

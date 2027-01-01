@@ -1,33 +1,11 @@
-<%# expected locals: 
+<%# expected locals:
   [Array<Symbol|String>] steps
   [Integer] current_step_index such that `steps[current_step_index]` is not null
   [String] localization_base so that `t("#{localization_base}.#{step}")` returns something valid from the i18n yml files
 %>
-<div class="lg-step-indicator shadow-1 padding-top-2" aria-label="Progress">
-  <ol class="step-indicator__scroller">
-    <% steps.each_with_index do |step, index| %>
-      <% case index <=> current_step_index %>
-      <% when -1 %>
-        <%# &ensp; is an en space, to force JAWS to treat this as a new word. %>
-        <li class="step-indicator__step step-indicator__step--complete">
-          <span class="step-indicator__step-title"><%= t("#{localization_base}.#{step}") %><span class="usa-sr-only">&ensp;completed</span></span>
-        </li>
-      <% when 0 %>
-        <li class="step-indicator__step step-indicator__step--current" aria-current="true">
-          <span class="step-indicator__step-title"><%= t("#{localization_base}.#{step}") %></span>
-        </li>
-      <% when 1 %>
-        <li class="step-indicator__step">
-          <span class="step-indicator__step-title"><%= t("#{localization_base}.#{step}") %><span class="usa-sr-only">&ensp;not completed</span></span>
-        </li>
-      <% end %>
-    <% end %>
-  </ol>
-  <div class="usa-step-indicator__header flex-justify-center margin-bottom-1">
-    <h4 class="usa-step-indicator__heading margin-top-0">
-      <span class="usa-step-indicator__heading-counter"><span class="usa-sr-only">Step</span>
-        <span class="usa-step-indicator__current-step"><%= current_step_index + 1 %></span>
-        <span class="usa-step-indicator__total-steps">of <%= steps.count %></span> </span><span class="usa-step-indicator__heading-text"><%= t("#{localization_base}.#{steps[current_step_index]}") %></span>
-    </h4>
-  </div>
-</div>
+<%= render NDS::ProgressComponent.new(
+      steps: steps.map { |step| t("#{localization_base}.#{step}") },
+      current_step: current_step_index,
+      label: 'Progress',
+      class: 'portal-progress',
+    ) %>

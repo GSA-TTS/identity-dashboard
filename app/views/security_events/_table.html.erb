@@ -5,65 +5,47 @@
   - show_user (optional)
 %>
 
-<div class="grid-container padding-0">
-  <div class="grid-row">
-    <table class="usa-table grid-col-fill">
-      <thead>
+<div class="portal-table-wrap">
+  <table class="usa-table">
+    <caption class="usa-sr-only">Security events</caption>
+    <thead>
+      <tr>
+        <% if local_assigns[:show_user] %>
+          <th scope="col">User</th>
+        <% end %>
+        <th scope="col">Type</th>
+        <th scope="col">Issued At</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% security_events.each do |security_event| %>
         <tr>
           <% if local_assigns[:show_user] %>
-            <th scope="col">User</th>
+            <td><%= security_event.user.email %></td>
           <% end %>
-          <th scope="col">Type</th>
-          <th scope="col">Issued At</th>
+          <td>
+            <%= link_to(friendly_name(security_event), security_event_path(security_event), class: 'link') %>
+          </td>
+          <td><%= l(security_event.issued_at, format: :long) %></td>
         </tr>
-      </thead>
-      <tbody>
-        <% security_events.each do |security_event| %>
-          <tr>
-            <% if local_assigns[:show_user] %>
-              <td>
-                <%= security_event.user.email %>
-              </td>
-            <% end %>
-            <td>
-              <%= link_to(
-                    friendly_name(security_event),
-                    security_event_path(security_event),
-                    class: 'usa-link'
-                  ) %>
-            </td>
-            <td>
-              <%= l(security_event.issued_at, format: :long) %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+      <% end %>
+    </tbody>
+  </table>
 </div>
 
-<div class="grid-container padding-0">
-  <div class="grid-row">
-    <div class="grid-col-auto">
-      <%= link_to_if(
-        local_assigns[:prev_page],
-        '&larr; Previous'.html_safe,
-        prev_page,
-        class: 'usa-link') do %>
-        &nbsp;
-      <% end %>
-    </div>
-    <div class="grid-col-fill">
-      &nbsp;
-    </div>
-    <div class="grid-col-auto">
-      <%= link_to_if(
-        local_assigns[:next_page],
-        'Next &rarr;'.html_safe,
-        next_page,
-        class: 'usa-link') do %>
-        &nbsp;
-      <% end %>
-    </div>
-  </div>
-</div>
+<nav class="portal-pager" aria-label="Security events pages">
+  <% if local_assigns[:prev_page] %>
+    <%= link_to prev_page, class: 'usa-button usa-button--tertiary usa-button--md' do %>
+      <%= render NDS::IconComponent.new(icon: :chevron_left, size: 20) %>
+      <span>Previous</span>
+    <% end %>
+  <% else %>
+    <span></span>
+  <% end %>
+  <% if local_assigns[:next_page] %>
+    <%= link_to next_page, class: 'usa-button usa-button--tertiary usa-button--md' do %>
+      <span>Next</span>
+      <%= render NDS::IconComponent.new(icon: :chevron_right, size: 20) %>
+    <% end %>
+  <% end %>
+</nav>

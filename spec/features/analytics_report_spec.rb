@@ -234,7 +234,7 @@ describe 'reporting feature basics' do
             expect(page).to have_content(issuer_with_lots_of_test_data)
             expect(page).to have_content('Date range')
             expect(page).to have_content('2025-12-01')
-            expect(find_all('svg').count).to eq(2)
+            expect(find_all('svg.highcharts-root').count).to eq(2)
             expect(page).to_not have_content('No data')
             expect(page).to_not have_content('not available')
           end
@@ -276,7 +276,7 @@ describe 'reporting feature basics' do
         it 'can show Identity Verification tab data', :js do
           click_on 'Identity Verification'
 
-          charts = find_all('svg')
+          charts = find_all('svg.highcharts-root')
           proofing_success = charts.first
           access_path = charts[1]
           channels = charts[2]
@@ -340,7 +340,7 @@ describe 'reporting feature basics' do
             'out of total attempts excluding where users were already signed in',
           )
 
-          charts = find_all('svg')
+          charts = find_all('svg.highcharts-root')
           device_chart = charts.first
           mfa_chart = charts[1]
           device_title = device_chart.find_all('text')[0].text
@@ -352,16 +352,17 @@ describe 'reporting feature basics' do
           device_labels = device_chart.find_all('.highcharts-data-label')
           mfa_y_labels = mfa_chart.find('.highcharts-xaxis-labels').find_all('text')
           expect(device_labels.map(&:text)).to eq(['Desktop', 'Mobile'])
-          expect(mfa_y_labels.map(&:text)).to eq([
-                                                   'Face / Touch',
-                                                   'Personal Key',
-                                                   'Authenticator App',
-                                                   'PIV / CAC',
-                                                   'SMS',
-                                                   'Voice',
-                                                   'Backup Code',
-                                                   'Security Key',
-                                                 ])
+          # DOM order of axis labels depends on the chart size, so only compare the set of labels.
+          expect(mfa_y_labels.map(&:text)).to match_array([
+                                                            'Face / Touch',
+                                                            'Personal Key',
+                                                            'Authenticator App',
+                                                            'PIV / CAC',
+                                                            'SMS',
+                                                            'Voice',
+                                                            'Backup Code',
+                                                            'Security Key',
+                                                          ])
         end
       end
     end
@@ -422,7 +423,7 @@ describe 'reporting feature basics' do
         uuid: partner_sp.uuid,
         date: '2025-12-01',
       ))
-      expect(find_all('svg').count).to eq(2)
+      expect(find_all('svg.highcharts-root').count).to eq(2)
     end
 
     it 'allows switching between tabs', :js do
@@ -444,7 +445,7 @@ describe 'reporting feature basics' do
       click_on 'View report'
       click_on 'Authentication'
 
-      expect(find_all('svg').count).to eq(2)
+      expect(find_all('svg.highcharts-root').count).to eq(2)
     end
 
     it 'can show Identity Verification tab data', :js do
@@ -453,7 +454,7 @@ describe 'reporting feature basics' do
       click_on 'View report'
       click_on 'Identity Verification'
 
-      expect(find_all('svg').count).to eq(4)
+      expect(find_all('svg.highcharts-root').count).to eq(4)
     end
 
     context 'with mostly missing data' do
@@ -465,7 +466,7 @@ describe 'reporting feature basics' do
         select '2025-10-01', from: t('reports.inputs.labels.date')
         click_on 'View report'
 
-        expect(find_all('svg').count).to eq(1)
+        expect(find_all('svg.highcharts-root').count).to eq(1)
         expect(page.text).to match(/BLOCKED USERS\s*Data is currently not available/)
         expect(page.text).to match(/requiring verification\s*Data is currently not available/)
         expect(page).to_not have_button('Export report as CSV')
@@ -485,7 +486,7 @@ describe 'reporting feature basics' do
         date: '2025-08-01',
       )
 
-      expect(find_all('svg').count).to eq(0)
+      expect(find_all('svg.highcharts-root').count).to eq(0)
       expect(page.text).to match(I18n.t('reports.errors.generic'))
     end
 

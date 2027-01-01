@@ -1,29 +1,53 @@
+/* Static error pages: self-contained, no build step. Follows the NDS tokens in light and dark. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --text: #000c1f;
+  --text-secondary: #424b5c;
+  --link: #0066c5;
+  --link-hover: #003980;
+  --border: #c6cad1;
+  --surface: #f5f9fc;
+  --focus: #0066c5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --text: #fff;
+    --text-secondary: #d1d5dc;
+    --link: #81c5f8;
+    --link-hover: #b5dcfb;
+    --border: #4a5060;
+    --surface: #1c1c1e;
+    --focus: #81c5f8;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
 html,
 body {
-  background-color: #112e51;
+  background-color: var(--bg);
   height: 100%;
 }
 
 body {
-  color: #fff;
-  font-family: Source Sans Pro Web, Helvetica Neue, Helvetica, Roboto, Arial, sans-serif;
+  color: var(--text);
+  font-family: "Inter Variable", -apple-system, blinkmacsystemfont, "Segoe UI", roboto, helvetica, arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
   margin: 0;
-  text-align: center;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
-}
-
-h1 {
-  line-height: 1.4;
-}
-
-p {
-  line-height: 1.7;
-}
-
-a,
-a:focus,
-a:hover {
-  color: #fff;
 }
 
 .site-wrapper {
@@ -33,11 +57,53 @@ a:hover {
 }
 
 .masthead {
-  margin-left: auto;
-  margin-right: auto;
-  padding: 30px;
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 1.5rem;
+}
+
+.masthead img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  width: 9.5rem;
 }
 
 .cover {
-  padding: 0 20px;
+  margin: 0 auto;
+  max-width: 40rem;
+  padding: 3rem 1.5rem;
+  width: 100%;
+}
+
+h1 {
+  font-size: 2rem;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+
+p {
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--link-hover);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (width >= 48em) {
+  h1 {
+    font-size: 2.5rem;
+  }
 }
