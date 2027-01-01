@@ -141,6 +141,26 @@ feature 'requesting a promotion to production' do
     end
   end
 
+  context 'as someone who can look at the config but not request a promotion' do
+    before { allow(IdentityConfig.store).to receive(:use_zendesk_modal_form).and_return(true) }
+
+    it 'does not offer the form to a Partner Readonly member of the team' do
+      login_as create(:team_membership, :partner_readonly, team:).user
+      visit service_provider_path(sp)
+
+      expect(page).to have_content("Details for \"#{sp.friendly_name}\"")
+      expect(page).to_not have_content('Submit a request')
+    end
+
+    it 'does not offer the form to Login.gov Readonly staff' do
+      login_as create(:user, :logingov_readonly)
+      visit service_provider_path(sp)
+
+      expect(page).to have_content("Details for \"#{sp.friendly_name}\"")
+      expect(page).to_not have_content('Submit a request')
+    end
+  end
+
   def fill_in_reasonable_data # rubocop:disable Metrics/MethodLength
     fill_in 'Application URL', with: 'https://localhost'
     select 'General public', from: 'Application Audience User Base'
