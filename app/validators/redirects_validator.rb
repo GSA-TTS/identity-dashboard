@@ -66,8 +66,8 @@ class RedirectsValidator < IdentityValidations::AllowedRedirectsValidator
   def localhost_is_disallowed?
     return false unless @record.current_user_id
 
-    @user ||= User.find @record.current_user_id
-    @record.production_ready? && !@user.logingov_admin?
+    # Rails keeps one copy of this validator for every request, so look the user up each time
+    @record.production_ready? && !User.find(@record.current_user_id).logingov_admin?
   end
 
   def localhost_uri?(uri)
