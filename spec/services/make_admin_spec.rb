@@ -70,6 +70,37 @@ describe MakeAdmin do
       end
     end
 
+    context 'when the roles were created after the app was loaded' do
+      before { stub_const('Role::LOGINGOV_ADMIN', nil) }
+
+      it 'still gives the user the login.gov admin role' do
+        subject.call
+
+        membership = TeamMembership.find_by(user: User.find_by(email:), team: Team.internal_team)
+        expect(membership.role_name).to eq('logingov_admin')
+      end
+    end
+
+    context 'when the user is already on the login.gov team without the admin role' do
+      it 'changes the role of a read-only user' do
+        user = create(:user, :logingov_readonly, email:)
+
+        subject.call
+
+        expect(User.find(user.id)).to be_logingov_admin
+        expect(user.team_memberships.reload.count).to eq(1)
+      end
+
+      it 'adds the role when there is none' do
+        user = create(:user, email:)
+        create(:team_membership, user: user, team: Team.internal_team, role_name: nil)
+
+        subject.call
+
+        expect(User.find(user.id)).to be_logingov_admin
+      end
+    end
+
     context 'when the user info is empty' do
       let(:user_info) { nil }
 
