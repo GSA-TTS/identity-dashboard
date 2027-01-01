@@ -69,6 +69,23 @@ feature 'Extract Download' do
     expect(body).to include(sp_to_export.issuer)
   end
 
+  it 'can download the configs listed in an uploaded file' do
+    issuers_file = Tempfile.new(['issuers', '.txt'])
+    issuers_file.write(sp_to_export.issuer)
+    issuers_file.close
+
+    visit extracts_path
+    fill_in 'Ticket number', with: expected_ticket_number
+    attach_file 'criteria-input-file', issuers_file.path
+    click_on 'Extract configs'
+    click_on 'Download configs'
+
+    Minitar.unpack(Zlib::GzipReader.new(StringIO.new(page.body)), 'tmp')
+    json_from_archive = JSON.parse(File.read('tmp/extract.json'))
+    issuers = json_from_archive['service_providers'].pluck('issuer')
+    expect(issuers).to eq([sp_to_export.issuer])
+  end
+
   context 'when downloading' do
     before do
       visit extracts_path
