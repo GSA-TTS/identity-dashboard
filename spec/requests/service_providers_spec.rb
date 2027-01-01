@@ -68,5 +68,27 @@ describe 'Users::ServiceProviders' do
 
       expect(response).to have_http_status(:ok)
     end
+
+    context 'when the user has a different role on another team' do
+      it 'shows the edit button to a Partner Admin of this team' do
+        read_only_elsewhere = create(:team_membership, :partner_readonly).user
+        create(:team_membership, :partner_admin, user: read_only_elsewhere, team: sp.team)
+        login_as(read_only_elsewhere)
+
+        get service_provider_path(sp)
+
+        expect(response.body).to include(edit_service_provider_path(sp))
+      end
+
+      it 'hides the edit button from a Partner Readonly member of this team' do
+        admin_elsewhere = create(:team_membership, :partner_admin).user
+        create(:team_membership, :partner_readonly, user: admin_elsewhere, team: sp.team)
+        login_as(admin_elsewhere)
+
+        get service_provider_path(sp)
+
+        expect(response.body).to_not include(edit_service_provider_path(sp))
+      end
+    end
   end
 end
