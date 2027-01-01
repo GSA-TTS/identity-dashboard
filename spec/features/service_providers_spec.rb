@@ -53,6 +53,23 @@ feature 'Service Providers CRUD' do
       expect(page).to have_content(I18n.t('service_provider_form.aal_option_2'))
     end
 
+    scenario 'keeps the certificate of a new app when another field has an error' do
+      visit new_service_provider_path
+      fill_in 'Friendly name', with: 'test service_provider'
+      fill_in 'Issuer', with: 'urn:gov:gsa:openidconnect.profiles:sp:sso:GSA:keep-cert'
+      select user.teams[0].name, from: 'service_provider_group_id'
+      fill_in 'service_provider_redirect_uris', with: 'not a URL'
+      attach_file 'Choose a cert file', 'spec/fixtures/files/testcert.pem'
+      click_on 'Create'
+
+      expect(page).to have_content('not a URL is not a valid URI')
+      first('#service_provider_redirect_uris').set('https://example.gov/auth/result')
+      click_on 'Create'
+
+      app = ServiceProvider.find_by(friendly_name: 'test service_provider')
+      expect(app.certs).to eq([File.read('spec/fixtures/files/testcert.pem')])
+    end
+
     scenario 'can see config links but not analytics path' do
       allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
       visible_config = create(:service_provider, team:)
@@ -866,6 +883,42 @@ allow_label_click: true)
         click_on 'Update'
 
         expect(sp.reload.certificates).to be_empty
+      end
+
+      context 'when another field has an error' do
+        let(:cert_path) { 'spec/fixtures/files/testcert.pem' }
+
+        before do
+          within(page.find('.lg-card', text: existing_serial)) do
+            check 'Remove this certificate'
+          end
+          attach_file 'Choose a cert file', cert_path
+          fill_in 'Push notification URL', with: 'not a URL'
+          click_on 'Update'
+
+          expect(page).to have_content('Push notification url is invalid')
+          fill_in 'Push notification URL', with: 'https://example.gov/push'
+        end
+
+        scenario 'adding and removing certificates' do
+          click_on 'Update'
+
+          expect(sp.reload.certs).to eq([File.read(cert_path)])
+        end
+
+        scenario 'choosing the same file again' do
+          attach_file 'Choose a cert file', cert_path
+          click_on 'Update'
+
+          expect(sp.reload.certs).to eq([File.read(cert_path)])
+        end
+
+        scenario 'removing the new certificate again' do
+          check 'Remove this certificate'
+          click_on 'Update'
+
+          expect(sp.reload.certs).to be_empty
+        end
       end
 
       describe 'file uploads', :js do

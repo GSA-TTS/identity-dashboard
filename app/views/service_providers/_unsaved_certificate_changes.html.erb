@@ -1,0 +1,12 @@
+<%#
+Certificate changes that aren't saved because of an error in the form. See `CertificateChanges`.
+
+locals:
+- form (required)
+%>
+<% @unsaved_certs&.each do |cert| %>
+  <%= hidden_field_tag "#{form.object_name}[unsaved_certs][]", cert, id: nil %>
+<% end %>
+<% @unsaved_removals&.each do |serial| %>
+  <%= hidden_field_tag "#{form.object_name}[unsaved_removals][]", serial, id: nil %>
+<% end %>

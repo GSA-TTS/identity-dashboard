@@ -1,6 +1,7 @@
 # Controller for ServiceConfigWizard (Guided Flow)
 class ServiceConfigWizardController < AuthenticatedController
   include ::Wicked::Wizard
+  include CertificateChanges
   include ModelChanges
 
   STEPS = WizardStep::STEPS
@@ -57,8 +58,8 @@ class ServiceConfigWizardController < AuthenticatedController
     return destroy if can_cancel?
 
     if step == UPLOAD_STEP
-      attach_cert
-      remove_certificates
+      certificate_fields = params[:wizard_step]&.extract!(*CERTIFICATE_FIELDS)
+      change_certificates(@model, certificate_fields || {})
       attach_logo_file if logo_file_param
     end
     clean_redirect_uris if step_with_param?('redirect_uris')
@@ -208,24 +209,6 @@ class ServiceConfigWizardController < AuthenticatedController
 
   def wizard_step_params
     permitted_attributes(@model || WizardStep)
-  end
-
-  # relies on ServiceProvider#certs_are_pems for validation
-  def attach_cert
-    return if params.dig(:wizard_step, :cert).blank?
-
-    crt = params[:wizard_step].delete(:cert).read
-    @model.certs << crt if crt.present?
-  end
-
-  def remove_certificates
-    return if params.dig(:wizard_step, :remove_certificates).blank?
-
-    to_remove_serials = params[:wizard_step].delete(:remove_certificates)
-
-    to_remove_serials.each do |serial|
-      @model.remove_certificate(serial)
-    end
   end
 
   def logo_file_param

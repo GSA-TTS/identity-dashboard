@@ -101,6 +101,7 @@
         </div>
       </fieldset>
     <% end %>
+    <%= render 'service_providers/unsaved_certificate_changes', form: form %>
     <%= render partial:'footer', locals: { form: form } %>
   <% end %>
 </div>
