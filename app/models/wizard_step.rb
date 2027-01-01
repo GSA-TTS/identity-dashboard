@@ -120,6 +120,10 @@ class WizardStep < ApplicationRecord
     end
   end
 
+  # ServiceProviderForm removes these spaces too, but only after the last step
+  before_validation(on: 'issuer') { issuer.try(:strip!) }
+  before_validation(on: 'redirects') { Array(redirect_uris).each { |uri| uri.try(:strip!) } }
+
   validates_with AttributeBundleValidator, on: 'authentication'
   validates_with CertsArePemsValidator, on: 'logo_and_cert'
   validates_with SamlCertsPresentValidator, on: 'logo_and_cert'
