@@ -228,7 +228,7 @@
   <%= render 'service_provider_yaml' %>
 <% end %>
 
-<% if policy(current_user).above_readonly_role? %>
+<% if policy(service_provider).edit? %>
   <% unless service_provider.moved_to_prod? %>
     <%= button_to t('forms.buttons.edit_service_provider'),
       edit_service_provider_path(service_provider),
