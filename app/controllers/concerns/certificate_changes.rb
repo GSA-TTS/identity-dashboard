@@ -14,14 +14,14 @@ module CertificateChanges
   # @param fields [ActionController::Parameters] the values of CERTIFICATE_FIELDS
   def change_certificates(app, fields)
     upload = fields[:cert].presence&.read
-    app.certs ||= []
 
     earlier_certs = repeat_earlier_changes(app, fields, upload)
     # Remove first, as a new certificate can have the same serial number as the one it replaces
     remove_certificates(app, fields[:remove_certificates])
-    app.certs << upload if upload.present?
+    add_certificates(app, [upload])
 
-    @unsaved_certs = (app.certs & [*earlier_certs, upload]).filter_map { |cert| pem_only(cert) }
+    unsaved = Array(app.certs) & [*earlier_certs, upload]
+    @unsaved_certs = unsaved.filter_map { |cert| pem_only(cert) }
   end
 
   # Makes the changes from earlier tries again. Leaves out the certificate in `upload`, as people
@@ -31,8 +31,18 @@ module CertificateChanges
   def repeat_earlier_changes(app, fields, upload)
     remove_certificates(app, fields[:unsaved_removals])
     certs = Array(fields[:unsaved_certs]).map { |cert| cert.delete("\r") } - [pem_only(upload)]
-    app.certs.concat(certs)
+    add_certificates(app, certs)
     certs
+  end
+
+  # With nothing to add, this leaves `app.certs` alone. Changing it from nil to an empty list would
+  # show up as a change in the app's version history.
+  def add_certificates(app, certs)
+    certs = certs.compact_blank
+    return if certs.empty?
+
+    app.certs ||= []
+    app.certs.concat(certs)
   end
 
   def remove_certificates(app, serials)

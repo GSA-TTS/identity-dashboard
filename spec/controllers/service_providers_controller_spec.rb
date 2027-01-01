@@ -599,6 +599,19 @@ describe ServiceProvidersController do
       end.to_not(change { sp.reload.certs })
     end
 
+    it 'does not add certs to the version history of an app without any', :versioning do
+      sp.update!(certs: nil, identity_protocol: :openid_connect_pkce)
+
+      put :update, params: {
+        id: sp.id,
+        service_provider: { issuer: sp.issuer, description: 'New', help_text: init_help_params },
+      }
+
+      changes = sp.reload.versions.last.object_changes
+      expect(changes['description'].last).to eq('New')
+      expect(changes).to_not include('certs')
+    end
+
     it 'sends a serialized service provider to the IDP when not in a prod-like env' do
       allow(ServiceProviderSerializer).to receive(:new).and_return('attributes')
       allow(ServiceProviderUpdater).to receive(:post_update).and_call_original
