@@ -414,6 +414,19 @@ RSpec.describe ServiceConfigWizardController do
         expect(response).to_not be_redirect
         expect(assigns[:model].errors[:redirect_uris]).to eq(["can't be blank"])
       end
+
+      it 'errors when the Post IdV Follow-up URL is not a URL' do
+        expect do
+          put :update, params: { id: 'redirects', wizard_step: {
+            post_idv_follow_up_url: 'example.gov/welcome-back',
+            redirect_uris: ['https://example.gov/auth/result'],
+          } }
+        end.to_not(change { WizardStep.count })
+
+        expect(response).to_not be_redirect
+        expect(assigns[:model].errors[:post_idv_follow_up_url])
+          .to eq(['example.gov/welcome-back is not a valid URI'])
+      end
     end
 
     # help_text gets saved to draft, then to `service_provider`, then deleted in one step
