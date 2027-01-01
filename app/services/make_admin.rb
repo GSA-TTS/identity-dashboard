@@ -49,7 +49,9 @@ class MakeAdmin
     admin.first_name = first_name
     admin.last_name  = last_name
     admin.save!
-    TeamMembership.find_or_build_logingov_admin(admin).save!
+    # Look the role up by name: on a new database, `Role::LOGINGOV_ADMIN` is still empty here
+    TeamMembership.find_or_initialize_by(user: admin, team: Team.internal_team)
+      .update!(role_name: 'logingov_admin')
   end
 end
 # rubocop:enable Rails/Output
