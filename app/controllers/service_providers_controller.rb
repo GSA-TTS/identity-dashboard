@@ -105,7 +105,7 @@ class ServiceProvidersController < AuthenticatedController
     service_provider.assign_attributes(permitted_attributes(service_provider))
     attach_logo_file if logo_file_param
     service_provider.help_text = @help_text_presenter.database_format
-    service_provider.agency_id &&= service_provider.agency.id
+    service_provider.agency_id &&= service_provider.agency&.id
     log_change
     validate_and_save_service_provider(:edit)
   end
