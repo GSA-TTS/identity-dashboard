@@ -53,6 +53,11 @@ class ServiceProviderSerializer < ActiveModel::Serializer
     object.openid_connect_pkce? || false
   end
 
+  # The IdP uses the Return to App URL instead when this is null, but not when it's an empty string
+  def post_idv_follow_up_url
+    object.post_idv_follow_up_url.presence
+  end
+
   def protocol
     if object['identity_protocol'] == 'saml'
       'saml'
