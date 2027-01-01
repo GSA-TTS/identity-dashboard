@@ -124,12 +124,14 @@ jobs:
       - name: Install the Chrome version that GitLab uses
         run: |
           version=$(sed -n 's/^ENV CHROME_VERSION \(.*\)-1$/\1/p' dockerfiles/portal_ci.Dockerfile)
-          cd "$RUNNER_TEMP"
-          curl -sSfLO "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_$version-1_amd64.deb"
-          curl -sSfLO "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/chromedriver-linux64.zip"
-          sudo apt-get install -y --allow-downgrades "./google-chrome-stable_$version-1_amd64.deb"
-          unzip -q chromedriver-linux64.zip
-          sudo install chromedriver-linux64/chromedriver "$(command -v chromedriver)"
+          for name in chrome chromedriver; do
+            curl -sSfL -o "$RUNNER_TEMP/$name.zip" "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/$name-linux64.zip"
+            sudo unzip -q "$RUNNER_TEMP/$name.zip" -d /opt
+          done
+          sudo ln -sf /opt/chrome-linux64/chrome /usr/local/bin/google-chrome
+          sudo ln -sf /opt/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
+          google-chrome --version
+          chromedriver --version
       - name: Configure Redis
         run: |
           cat > config/application.yml <<'YAML'
@@ -184,12 +186,14 @@ jobs:
       - name: Install the Chrome version that GitLab uses
         run: |
           version=$(sed -n 's/^ENV CHROME_VERSION \(.*\)-1$/\1/p' dockerfiles/portal_ci.Dockerfile)
-          cd "$RUNNER_TEMP"
-          curl -sSfLO "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_$version-1_amd64.deb"
-          curl -sSfLO "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/chromedriver-linux64.zip"
-          sudo apt-get install -y --allow-downgrades "./google-chrome-stable_$version-1_amd64.deb"
-          unzip -q chromedriver-linux64.zip
-          sudo install chromedriver-linux64/chromedriver "$(command -v chromedriver)"
+          for name in chrome chromedriver; do
+            curl -sSfL -o "$RUNNER_TEMP/$name.zip" "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/$name-linux64.zip"
+            sudo unzip -q "$RUNNER_TEMP/$name.zip" -d /opt
+          done
+          sudo ln -sf /opt/chrome-linux64/chrome /usr/local/bin/google-chrome
+          sudo ln -sf /opt/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver
+          google-chrome --version
+          chromedriver --version
       - name: Configure Redis
         run: |
           cat > config/application.yml <<'YAML'
