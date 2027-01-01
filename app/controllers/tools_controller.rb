@@ -5,13 +5,12 @@ class ToolsController < AuthenticatedController # :nodoc:
   end
 
   def validate_saml_request
-    flash[:warning] = nil
     @validation_attempted = true
 
     @request = Tools::SamlRequest.new(validation_params)
 
     if @request.logout_request?
-      flash[:warning] = 'You have passed a logout request. Currently, this tool is for ' \
+      flash.now[:warning] = 'You have passed a logout request. Currently, this tool is for ' \
         'Authentication requests only. Please try this ' \
         '<a href="https://www.samltool.com/validate_logout_req.php" ' \
         'target="_blank" class="usa-link--external">tool</a> to validate logout requests.'

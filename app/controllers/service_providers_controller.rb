@@ -177,7 +177,7 @@ class ServiceProvidersController < AuthenticatedController
       end
       redirect_to service_provider_path(service_provider)
     else
-      flash[:error] = form.compile_errors
+      flash.now[:error] = form.compile_errors
       render initial_action
     end
   end

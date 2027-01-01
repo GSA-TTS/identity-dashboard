@@ -11,7 +11,7 @@ class AnalyticsController < ApplicationController # :nodoc:
     respond_to do |format|
       format.html do
         populate_data_for_html
-        flash[:error] = I18n.t('reports.errors.no_team') if @application_count.zero?
+        flash.now[:error] = I18n.t('reports.errors.no_team') if @application_count.zero?
       end
       format.csv do
         report = AnalyticsReportCsv.new(*three_months_of_reports, weekly: weekly_reports)
