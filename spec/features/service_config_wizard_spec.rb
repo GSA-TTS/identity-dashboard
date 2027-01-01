@@ -249,6 +249,7 @@ feature 'Service Config Wizard' do
         filename: 'logo_with_script.svg',
       )
       expect(actual_error_message).to eq(expected_error_message)
+      expect(page).to have_css('#logo-upload-error.usa-error-message')
     end
 
     it 'shows an error and does not crash when a non-PEM file is uploaded as a cert' do
