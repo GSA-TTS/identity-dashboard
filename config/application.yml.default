@@ -23,6 +23,7 @@ email_from_display_name: Login.gov Partner Portal
 # to those domains and full addresses. Example: gsa.gov,qa-tester@example.com
 email_recipient_allowlist: ''
 newrelic_license_key: changeme
+official_banner_enabled: true
 prod_like_env: false
 rack_timeout_service_timeout_seconds: '15'
 redis_pool_size: 5
