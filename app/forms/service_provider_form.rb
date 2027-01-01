@@ -27,6 +27,7 @@ class ServiceProviderForm < SimpleDelegator
   URI_ATTRIBUTES = %i[
     redirect_uris
     failure_to_proof_url
+    post_idv_follow_up_url
     push_notification_url
     acs_url
     sp_initiated_login_url

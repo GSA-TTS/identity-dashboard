@@ -148,6 +148,9 @@ class WizardStep < ApplicationRecord
                  attribute: :failure_to_proof_url,
                  on: 'redirects'
   validates_with RedirectsValidator,
+                 attribute: :post_idv_follow_up_url,
+                 on: 'redirects'
+  validates_with RedirectsValidator,
                  attribute: :push_notification_url,
                  on: 'redirects'
   validates_with RedirectsValidator,

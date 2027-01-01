@@ -28,6 +28,28 @@ describe ServiceProviderForm do
     end
   end
 
+  context 'with a Post IdV Follow-up URL' do
+    let(:log_mock) { instance_double(EventLogger, sp_errors: nil) }
+    let(:service_provider) { build(:service_provider) }
+
+    def form_for(url)
+      service_provider.post_idv_follow_up_url = url
+      described_class.new(service_provider, current_user, log_mock).tap(&:validate_and_save)
+    end
+
+    it 'names the field when the URL is not valid' do
+      expect(form_for('example.gov/welcome-back').compile_errors)
+        .to include('<li>Post IdV Follow-up URL</li>')
+    end
+
+    it 'says what is wrong when the configuration is ready for production' do
+      service_provider.prod_config = true
+
+      expect(form_for('example.gov/welcome-back').compile_errors)
+        .to include('<li>Post IdV Follow-up URL: is invalid</li>')
+    end
+  end
+
   context 'with an service provider missing data' do
     let(:log_mock) do
       mock = instance_double(EventLogger)
