@@ -146,6 +146,19 @@ describe Users::OmniauthController do
       expect(response.redirect?).to be_falsey
       expect(response.body).to include('Login.gov is unavailable. (503)')
     end
+
+    it 'does not become the page that the next sign-in goes to' do
+      user = create(:team_member)
+      get :failure, params: { message: 'callback_state_mismatch', strategy: 'logindotgov' }
+
+      request.env['omniauth.auth'] = {
+        'info' => { 'email' => user.email, 'all_emails' => [user.email], 'uuid' => user.uuid },
+        'credentials' => { 'id_token' => 'abc123' },
+      }
+      get :callback
+
+      expect(response).to redirect_to(root_path)
+    end
   end
 
   describe '#callback (allowed tld)' do

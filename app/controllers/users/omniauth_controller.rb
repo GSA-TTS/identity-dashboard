@@ -3,6 +3,9 @@ module Users
   class OmniauthController < ApplicationController
     include TeamHelper
 
+    # These pages are steps of signing in, not a page to go to once that's done
+    skip_before_action :set_requested_url
+
     def callback
       omniauth_info = request.env['omniauth.auth']['info']
       @user = UserSession.new(omniauth_info).call
