@@ -1,0 +1,16 @@
+<%# locals: (team:, keyring:) %>
+<% if keyring.current.nil? || keyring.spare.nil? || keyring.behind.any? %>
+  <% problem = if keyring.current.nil? then 'no_key'
+               elsif keyring.behind.any? then 'behind'
+               else 'no_spare'
+               end %>
+  <div class="usa-alert usa-alert--<%= problem == 'behind' ? 'error' : 'warning' %> margin-bottom-3">
+    <div class="usa-alert__body">
+      <h2 class="usa-alert__heading"><%= t("teams.hosted_forms.key_alerts.#{problem}.heading") %></h2>
+      <p class="usa-alert__text">
+        <%= t("teams.hosted_forms.key_alerts.#{problem}.text") %>
+        <%= link_to t('teams.hosted_forms.key_alerts.link'), team_hosted_form_keys_path(team), class: 'usa-link' %>
+      </p>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,138 @@
+<% content_for(:title, @hosted_form.name) %>
+<% can_manage = policy(@team).manage_hosted_forms? %>
+<h1 class="usa-display"><%= @hosted_form.name %></h1>
+<p>
+  <%= hosted_form_status_tag(@hosted_form) %>
+  <% if @hosted_form.published? && @hosted_form.changed_since_published? %>
+    <span class="usa-tag bg-secondary-dark"><%= t('.changed') %></span>
+  <% end %>
+</p>
+
+<%= render 'key_alerts', team: @team, keyring: @keyring if @keyring.current.nil? || @keyring.behind.any? %>
+
+<% if @hosted_form.published? %>
+  <p>
+    <% if policy(@team).view_hosted_form_submissions? %>
+      <%= link_to t('.inbox'), team_hosted_form_submissions_path(@team, @hosted_form.uuid), class: 'usa-button' %>
+    <% end %>
+  </p>
+  <h2><%= t('.link_heading') %></h2>
+  <p class="font-mono-xs text-break-word"><%= hosted_form_link(@hosted_form) %></p>
+  <p class="usa-hint"><%= t('.link_hint') %></p>
+<% end %>
+
+<h2 id="questions"><%= t('.questions') %></h2>
+<% facts = @hosted_form.shares & HostedForm::SHARES.select { |_, share| share[:fact] }.keys %>
+<% if facts.any? %>
+  <p><%= t('.filled_in', list: facts.map { |share| t("teams.hosted_forms.shares.#{share}") }.join(', ')) %></p>
+<% end %>
+<% if @hosted_form.questions.empty? %>
+  <p><%= t('.no_questions') %></p>
+<% else %>
+  <table class="usa-table usa-table--stacked width-full">
+    <caption class="usa-sr-only"><%= t('.questions') %></caption>
+    <thead>
+      <tr>
+        <th scope="col"><%= t('.columns.ask') %></th>
+        <th scope="col"><%= t('.columns.kind') %></th>
+        <th scope="col"><%= t('.columns.name') %></th>
+        <% if can_manage %>
+          <th scope="col"><%= t('.columns.actions') %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @hosted_form.questions.each_with_index do |question, index| %>
+        <tr>
+          <th scope="row" data-label="<%= t('.columns.ask') %>">
+            <%= question.ask %>
+            <% if question.optional %>
+              <span class="text-normal text-base-dark"><%= t('.optional') %></span>
+            <% end %>
+            <% if question.options.any? %>
+              <span class="display-block text-normal text-base-dark"><%= question.options.join(' · ') %></span>
+            <% end %>
+          </th>
+          <td data-label="<%= t('.columns.kind') %>"><%= t("teams.hosted_form_questions.kinds.#{question.kind}") %></td>
+          <td data-label="<%= t('.columns.name') %>"><span class="font-mono-2xs"><%= question.name %></span></td>
+          <% if can_manage %>
+            <td data-label="<%= t('.columns.actions') %>">
+              <%= link_to t('.edit'), edit_team_hosted_form_question_path(@team, @hosted_form.uuid, question),
+                          class: 'usa-link margin-right-1', 'aria-label': t('.edit_label', ask: question.ask) %>
+              <% if index.positive? %>
+                <%= button_to t('.up'), move_team_hosted_form_question_path(@team, @hosted_form.uuid, question, direction: 'up'),
+                              form_class: 'display-inline', class: 'usa-button usa-button--unstyled margin-right-1 width-auto',
+                              'aria-label': t('.up_label', ask: question.ask) %>
+              <% end %>
+              <% if index < @hosted_form.questions.size - 1 %>
+                <%= button_to t('.down'), move_team_hosted_form_question_path(@team, @hosted_form.uuid, question, direction: 'down'),
+                              form_class: 'display-inline', class: 'usa-button usa-button--unstyled margin-right-1 width-auto',
+                              'aria-label': t('.down_label', ask: question.ask) %>
+              <% end %>
+              <%= button_to t('.remove'), team_hosted_form_question_path(@team, @hosted_form.uuid, question), method: :delete,
+                            form_class: 'display-inline', class: 'usa-button usa-button--unstyled width-auto',
+                            'aria-label': t('.remove_label', ask: question.ask) %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+<% if can_manage %>
+  <%= link_to t('.add_question'), new_team_hosted_form_question_path(@team, @hosted_form.uuid), class: 'usa-button usa-button--outline' %>
+<% end %>
+
+<h2><%= t('.settings') %></h2>
+<dl>
+  <dt class="text-bold"><%= t('.configuration') %></dt>
+  <dd class="margin-left-0 margin-bottom-1"><%= @hosted_form.service_provider.friendly_name %> <span class="font-mono-2xs"><%= @hosted_form.service_provider.issuer %></span></dd>
+  <dt class="text-bold"><%= t('.identity') %></dt>
+  <dd class="margin-left-0 margin-bottom-1"><%= t("teams.hosted_forms.form.identity_options.#{@hosted_form.verified? ? 'verified' : 'account'}") %></dd>
+  <dt class="text-bold"><%= t('.shares') %></dt>
+  <dd class="margin-left-0 margin-bottom-1"><%= @hosted_form.shares.map { |share| t("teams.hosted_forms.shares.#{share}") }.join(', ').presence || t('.nothing_shared') %></dd>
+  <dt class="text-bold"><%= t('.retention') %></dt>
+  <dd class="margin-left-0 margin-bottom-1"><%= t('.retention_days', count: @hosted_form.retention_days) %></dd>
+  <dt class="text-bold"><%= t('.sign_in_again') %></dt>
+  <dd class="margin-left-0 margin-bottom-1"><%= @hosted_form.sign_in_again ? t('.answer_yes') : t('.answer_no') %></dd>
+</dl>
+<% if can_manage %>
+  <%= link_to t('.edit_settings'), edit_team_hosted_form_path(@team, @hosted_form.uuid), class: 'usa-button usa-button--outline' %>
+<% end %>
+
+<% if can_manage %>
+  <h2><%= t('.publish_heading') %></h2>
+  <p class="measure-4"><%= t('.publish_text') %></p>
+  <%= button_to @hosted_form.retired_at ? t('.reopen') : t('.publish'),
+                publish_team_hosted_form_path(@team, @hosted_form.uuid), class: 'usa-button' %>
+<% end %>
+
+<% if @hosted_form.published? %>
+  <h2><%= t('.versions') %></h2>
+  <ul class="usa-list usa-list--unstyled">
+    <% @hosted_form.published_versions.reverse_each do |version| %>
+      <li>
+        <%= link_to t('.version', number: version.number),
+                    team_hosted_form_version_path(@team, @hosted_form.uuid, version.number), class: 'usa-link' %>
+        <% if version.confirmed_at %>
+          <%= t('.published_by', who: version.published_by&.email || t('.someone'), on: hosted_form_date(version.confirmed_at)) %>
+        <% else %>
+          <%= t('.not_confirmed') %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<div class="margin-top-4">
+  <% if can_manage && @hosted_form.published? && @hosted_form.retired_at.nil? %>
+    <%= link_to t('.retire'), retire_confirm_team_hosted_form_path(@team, @hosted_form.uuid), class: 'usa-button usa-button--outline' %>
+  <% elsif can_manage && !@hosted_form.published? %>
+    <%= button_to t('.delete'), team_hosted_form_path(@team, @hosted_form.uuid), method: :delete,
+                  class: 'usa-button usa-button--outline' %>
+  <% end %>
+</div>
+
+<p class="margin-top-4">
+  <%= link_to t('teams.hosted_forms.back_to_forms'), team_hosted_forms_path(@team), class: 'usa-button usa-button--unstyled' %>
+</p>

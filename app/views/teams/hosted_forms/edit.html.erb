@@ -1,0 +1,8 @@
+<% content_for(:title, t('.title')) %>
+<h1 class="usa-display"><%= t('.heading', name: @hosted_form.name_was) %></h1>
+<% if @hosted_form.published? %>
+  <p class="usa-intro"><%= t('.intro') %></p>
+<% end %>
+
+<%= render 'form', hosted_form: @hosted_form, url: team_hosted_form_path(@team, @hosted_form.uuid),
+                   submit: t('.submit'), cancel_path: team_hosted_form_path(@team, @hosted_form.uuid) %>

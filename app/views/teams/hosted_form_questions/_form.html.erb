@@ -1,0 +1,31 @@
+<%# locals: (question:, url:, submit:) %>
+<%= render 'teams/hosted_forms/errors', record: question %>
+
+<%= form_with model: question, url:, html: { autocomplete: 'off', class: 'usa-form usa-form--large maxw-tablet' } do |form| %>
+  <%= hosted_form_field(form, :ask, t('.ask'), required: true) do |options| %>
+    <%= form.text_field :ask, class: 'usa-input', maxlength: 300, **options %>
+  <% end %>
+
+  <%= hosted_form_field(form, :help, t('.help'), hint: t('.help_hint')) do |options| %>
+    <%= form.text_area :help, class: 'usa-textarea height-10', maxlength: 500, **options %>
+  <% end %>
+
+  <%= hosted_form_field(form, :kind, t('.kind'), required: true) do |options| %>
+    <%= form.select :kind, HostedFormQuestion::KINDS.map { |kind| [t("teams.hosted_form_questions.kinds.#{kind}"), kind] }, {},
+                    class: 'usa-select', **options %>
+  <% end %>
+
+  <%= hosted_form_field(form, :options, t('.options'), hint: t('.options_hint')) do |options| %>
+    <%= form.text_area :options_text, id: form.field_id(:options), class: 'usa-textarea', **options %>
+  <% end %>
+
+  <div class="usa-checkbox margin-top-3">
+    <%= form.check_box :optional, class: 'usa-checkbox__input' %>
+    <%= form.label :optional, t('.optional'), class: 'usa-checkbox__label' %>
+  </div>
+
+  <div class="margin-top-4">
+    <%= form.submit submit, class: 'usa-button' %>
+    <%= link_to t('forms.buttons.cancel'), team_hosted_form_path(@team, @hosted_form.uuid), class: 'usa-button usa-button--unstyled margin-left-2' %>
+  </div>
+<% end %>

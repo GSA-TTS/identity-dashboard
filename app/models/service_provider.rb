@@ -21,6 +21,8 @@ class ServiceProvider < ApplicationRecord
 
   has_one :agency, through: :team
 
+  has_many :hosted_forms, dependent: :destroy
+
   has_one_attached :logo_file
   validates_with LogoValidator
   validates_with CertsArePemsValidator
@@ -60,6 +62,8 @@ class ServiceProvider < ApplicationRecord
 
   before_save :sanitize_help_text_content
   before_save :set_status
+  # Ahead of what the association does, so a form that is still in use stops the delete first.
+  before_destroy :keep_hosted_forms_in_use, prepend: true
 
   ALLOWED_HELP_TEXT_HTML_TAGS = %w[
     p
@@ -217,6 +221,14 @@ class ServiceProvider < ApplicationRecord
   end
 
   private
+
+  # People may still be sending it, and only this configuration's team can open what they sent.
+  def keep_hosted_forms_in_use
+    return if hosted_forms.none?(&:in_use?)
+
+    errors.add(:base, :hosted_forms_in_use)
+    throw :abort
+  end
 
   def set_status
     return if IdentityConfig.store.prod_like_env || status != 'pending'

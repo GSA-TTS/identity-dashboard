@@ -23,6 +23,25 @@ Rails.application.routes.draw do
     resources :teams do
       get '/users/:id/remove_confirm', to: 'users#remove_confirm', as: :remove_confirm
       resources :users
+
+      resources :hosted_form_keys, path: 'form_keys', only: %i[index edit update], param: :role do
+        post :push, on: :collection
+      end
+      resources :hosted_forms, path: 'forms' do
+        member do
+          post :publish
+          get :retire_confirm
+          post :retire
+        end
+        resources :questions, controller: 'hosted_form_questions', except: %i[index show] do
+          post :move, on: :member
+        end
+        resources :versions, controller: 'hosted_form_versions', only: :show, param: :number
+        resources :submissions, controller: 'hosted_form_submissions', only: %i[index show] do
+          put :acknowledgement, on: :member, to: 'hosted_form_submissions#acknowledge'
+          resources :messages, controller: 'hosted_form_messages', only: %i[index update]
+        end
+      end
     end
   end
 

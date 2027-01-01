@@ -1,0 +1,138 @@
+<% content_for(:title, t('.title')) %>
+<% can_handle = policy(@team).handle_hosted_form_submissions? %>
+<h1 class="usa-display"><%= t('.heading', name: @hosted_form.name) %></h1>
+<p class="usa-intro"><%= t('.intro') %></p>
+
+<nav class="margin-bottom-3" aria-label="<%= t('.filter') %>">
+  <ul class="usa-button-group usa-button-group--segmented">
+    <% Teams::HostedFormSubmissionsController::STATUSES.each do |status| %>
+      <li class="usa-button-group__item">
+        <%= link_to t(".statuses.#{status}"), team_hosted_form_submissions_path(@team, @hosted_form.uuid, status:),
+                    class: class_names('usa-button', 'usa-button--outline': status != @status),
+                    'aria-current': ('page' if status == @status) %>
+      </li>
+    <% end %>
+  </ul>
+</nav>
+<p class="measure-4"><%= t(".about.#{@status}") %></p>
+
+<div class="js-hosted-form-inbox" data-inbox="<%= @inbox.to_json %>">
+  <% if can_handle %>
+    <noscript>
+      <div class="usa-alert usa-alert--warning">
+        <div class="usa-alert__body"><p class="usa-alert__text"><%= t('.needs_javascript') %></p></div>
+      </div>
+    </noscript>
+    <div class="usa-form-group">
+      <label class="usa-label" for="hosted_form_key_file"><%= t('.key_file') %></label>
+      <p class="usa-hint margin-top-05" id="hosted_form_key_file_hint"><%= t('.key_file_hint') %></p>
+      <input type="file" id="hosted_form_key_file" class="js-key-file" accept=".json,application/json" multiple
+             aria-describedby="hosted_form_key_file_hint">
+      <p class="js-key-status" role="status"></p>
+    </div>
+  <% end %>
+
+  <% if !@reached %>
+    <div class="usa-alert usa-alert--error">
+      <div class="usa-alert__body"><p class="usa-alert__text"><%= t('.not_reached') %></p></div>
+    </div>
+  <% elsif @submissions.empty? %>
+    <p><%= t(".empty.#{@status}") %></p>
+  <% else %>
+    <table class="usa-table usa-table--stacked width-full">
+      <caption class="usa-sr-only"><%= t(".statuses.#{@status}") %></caption>
+      <thead>
+        <tr>
+          <% if can_handle && @status == 'submitted' %>
+            <th scope="col"><%= t('.columns.select') %></th>
+          <% end %>
+          <th scope="col"><%= t('.columns.received') %></th>
+          <th scope="col"><%= t('.columns.sealed_to') %></th>
+          <th scope="col"><%= t(".columns.#{@status}") %></th>
+          <% if can_handle %>
+            <th scope="col"><%= t('.columns.actions') %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @submissions.each do |submission| %>
+          <% received = hosted_form_time(Time.zone.parse(submission['submitted_at'])) %>
+          <tr class="js-row" data-id="<%= submission['id'] %>">
+            <% if can_handle && @status == 'submitted' %>
+              <td data-label="<%= t('.columns.select') %>">
+                <div class="usa-checkbox bg-transparent">
+                  <input type="checkbox" class="usa-checkbox__input js-select" id="select_<%= submission['id'] %>" value="<%= submission['id'] %>">
+                  <label class="usa-checkbox__label margin-top-0 height-3 width-3" for="select_<%= submission['id'] %>">
+                    <span class="usa-sr-only"><%= t('.select_label', received:) %></span>
+                  </label>
+                </div>
+              </td>
+            <% end %>
+            <th scope="row" data-label="<%= t('.columns.received') %>">
+              <%= received %>
+              <% if submission['messages_waiting'].to_i.positive? %>
+                <span class="usa-tag bg-primary"><%= t('.messages_waiting', count: submission['messages_waiting']) %></span>
+              <% end %>
+            </th>
+            <td data-label="<%= t('.columns.sealed_to') %>">
+              <%= submission['sealed_to'].map { |kid| hosted_form_key_name(kid, @keyring) }.join(', ') %>
+            </td>
+            <td data-label="<%= t(".columns.#{@status}") %>">
+              <% at = submission[{ 'submitted' => 'expires_at', 'acknowledged' => 'acknowledged_at', 'expired' => 'expired_at' }.fetch(@status)] %>
+              <%= hosted_form_date(Time.zone.parse(at)) if at %>
+            </td>
+            <% if can_handle %>
+              <td data-label="<%= t('.columns.actions') %>" class="js-row-action">
+                <% if @status == 'submitted' %>
+                  <button type="button" class="usa-button usa-button--unstyled js-open" value="<%= submission['id'] %>"
+                          aria-label="<%= t('.open_label', received:) %>"><%= t('.open') %></button>
+                <% else %>
+                  <%= t(".no_copy.#{@status}") %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @next %>
+      <p><%= link_to t('.next'), team_hosted_form_submissions_path(@team, @hosted_form.uuid, status: @status, after: @next), class: 'usa-link' %></p>
+    <% end %>
+    <% if can_handle && @status == 'submitted' %>
+      <div class="margin-top-2">
+        <button type="button" class="usa-button usa-button--outline margin-bottom-1 mobile-lg:margin-bottom-0 js-save-selected"><%= t('.save_selected') %></button>
+        <button type="button" class="usa-button usa-button--outline js-delete-selected"><%= t('.delete_selected') %></button>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if can_handle %>
+    <p class="text-bold js-status" role="status"></p>
+    <div class="usa-alert usa-alert--warning display-none js-confirm" role="group" aria-labelledby="hosted_form_confirm_heading">
+      <div class="usa-alert__body">
+        <h2 class="usa-alert__heading" id="hosted_form_confirm_heading"><%= t('.confirm.heading') %></h2>
+        <p class="usa-alert__text"><%= t('.confirm.text') %></p>
+        <div class="margin-top-1">
+          <button type="button" class="usa-button usa-button--danger js-confirm-delete"><%= t('.confirm.button') %></button>
+          <button type="button" class="usa-button usa-button--unstyled padding-y-1 js-confirm-cancel"><%= t('forms.buttons.cancel') %></button>
+        </div>
+      </div>
+    </div>
+
+    <section class="js-reader display-none border-top-1px border-primary-light margin-top-4" tabindex="-1" aria-label="<%= t('.reader') %>"></section>
+
+    <h2><%= t('.saved.heading') %></h2>
+    <label class="usa-label" for="hosted_form_saved_copy"><%= t('.saved.label') %></label>
+    <p class="usa-hint margin-top-05" id="hosted_form_saved_copy_hint"><%= t('.saved.hint') %></p>
+    <input type="file" id="hosted_form_saved_copy" class="js-saved-copy" accept=".json,application/json"
+           aria-describedby="hosted_form_saved_copy_hint">
+    <ul class="usa-list usa-list--unstyled js-saved-list"></ul>
+  <% else %>
+    <p class="usa-hint"><%= t('.cannot_open') %></p>
+  <% end %>
+</div>
+
+<p class="margin-top-4">
+  <%= link_to t('.back'), team_hosted_form_path(@team, @hosted_form.uuid), class: 'usa-button usa-button--unstyled' %>
+</p>
+<%= javascript_include_tag 'hosted_form_inbox' if can_handle %>

@@ -1,0 +1,6 @@
+<% content_for(:title, t('.title')) %>
+<h1 class="usa-display"><%= t('.heading', team: @team.name) %></h1>
+<p class="usa-intro"><%= t('.intro') %></p>
+
+<%= render 'form', hosted_form: @hosted_form, url: team_hosted_forms_path(@team),
+                   submit: t('.submit'), cancel_path: team_hosted_forms_path(@team) %>

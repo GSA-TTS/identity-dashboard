@@ -1,0 +1,4 @@
+<% content_for(:title, t('.title')) %>
+<h1 class="usa-display"><%= t('.heading', name: @hosted_form.name) %></h1>
+
+<%= render 'form', question: @question, url: team_hosted_form_question_path(@team, @hosted_form.uuid, @question), submit: t('.submit') %>

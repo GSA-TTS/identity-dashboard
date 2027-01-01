@@ -1,0 +1,73 @@
+<%# locals: (hosted_form:, url:, submit:, cancel_path:) %>
+<%= render 'teams/hosted_forms/errors', record: hosted_form %>
+
+<%= form_with model: hosted_form, url:, html: { autocomplete: 'off', class: 'usa-form usa-form--large maxw-tablet' } do |form| %>
+  <%= hosted_form_field(form, :name, t('.name'), hint: t('.name_hint'), required: true) do |options| %>
+    <%= form.text_field :name, class: 'usa-input', maxlength: 200, **options %>
+  <% end %>
+
+  <% if hosted_form.published? %>
+    <p class="usa-label margin-bottom-0"><%= t('.configuration') %></p>
+    <p class="margin-top-1"><%= hosted_form.service_provider.friendly_name %></p>
+    <p class="usa-hint"><%= t('.configuration_published') %></p>
+  <% else %>
+    <%= hosted_form_field(form, :service_provider, t('.configuration'), hint: t('.configuration_hint'), required: true) do |options| %>
+      <%= form.collection_select :service_provider_id, @team.service_providers.order(:friendly_name), :id, :friendly_name,
+                                 { prompt: t('simple_form.labels.select') },
+                                 id: form.field_id(:service_provider), class: 'usa-select', **options %>
+    <% end %>
+  <% end %>
+
+  <fieldset class="usa-fieldset margin-top-4">
+    <legend class="usa-legend"><%= t('.identity') %></legend>
+    <% if hosted_form.errors[:acr_values].any? %>
+      <p class="usa-error-message" id="hosted_form_acr_values_error"><%= hosted_form.errors[:acr_values].to_sentence %></p>
+    <% end %>
+    <% [HostedForm::ACCOUNT, HostedForm::VERIFIED].each do |value| %>
+      <% name = value == HostedForm::VERIFIED ? 'verified' : 'account' %>
+      <div class="usa-radio">
+        <%= form.radio_button :acr_values, value, id: "hosted_form_acr_values_#{name}", class: 'usa-radio__input',
+                                                  aria: { describedby: "hosted_form_acr_values_#{name}_hint" } %>
+        <%= form.label :acr_values, t(".identity_options.#{name}"), for: "hosted_form_acr_values_#{name}", class: 'usa-radio__label' %>
+        <p class="usa-hint margin-left-4 margin-top-05" id="hosted_form_acr_values_<%= name %>_hint"><%= t(".identity_options.#{name}_hint") %></p>
+      </div>
+    <% end %>
+    <div class="usa-checkbox margin-top-2">
+      <%= form.check_box :sign_in_again, class: 'usa-checkbox__input' %>
+      <%= form.label :sign_in_again, t('.sign_in_again'), class: 'usa-checkbox__label' %>
+    </div>
+  </fieldset>
+
+  <fieldset class="usa-fieldset margin-top-4" aria-describedby="hosted_form_shares_hint">
+    <legend class="usa-legend"><%= t('.shares') %></legend>
+    <p class="usa-hint margin-top-05" id="hosted_form_shares_hint"><%= t('.shares_hint') %></p>
+    <% if hosted_form.errors[:shares].any? %>
+      <p class="usa-error-message"><%= hosted_form.errors[:shares].to_sentence %></p>
+    <% end %>
+    <%= hidden_field_tag 'hosted_form[shares][]', '', id: nil %>
+    <% HostedForm::SHARES.each_key do |share| %>
+      <div class="usa-checkbox">
+        <%= check_box_tag 'hosted_form[shares][]', share, hosted_form.shares.include?(share),
+                          id: "hosted_form_shares_#{share}", class: 'usa-checkbox__input' %>
+        <%= label_tag "hosted_form_shares_#{share}", t("teams.hosted_forms.shares.#{share}"), class: 'usa-checkbox__label' %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <%= hosted_form_field(form, :notice, t('.notice'), hint: t('.notice_hint')) do |options| %>
+    <%= form.text_area :notice, class: 'usa-textarea', maxlength: 4000, **options %>
+  <% end %>
+
+  <%= hosted_form_field(form, :statement, t('.statement'), hint: t('.statement_hint')) do |options| %>
+    <%= form.text_area :statement, class: 'usa-textarea height-10', maxlength: 4000, **options %>
+  <% end %>
+
+  <%= hosted_form_field(form, :retention_days, t('.retention_days'), hint: t('.retention_days_hint', most: HostedForm::MAX_RETENTION_DAYS), required: true) do |options| %>
+    <%= form.text_field :retention_days, class: 'usa-input usa-input--2xs', inputmode: 'numeric', maxlength: 2, **options %>
+  <% end %>
+
+  <div class="margin-top-4">
+    <%= form.submit submit, class: 'usa-button' %>
+    <%= link_to t('forms.buttons.cancel'), cancel_path, class: 'usa-button usa-button--unstyled margin-left-2' %>
+  </div>
+<% end %>

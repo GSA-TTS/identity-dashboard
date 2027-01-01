@@ -1,0 +1,7 @@
+<% content_for(:title, t('.title')) %>
+<h1 class="usa-display"><%= t('.heading', name: @hosted_form.name) %></h1>
+<p class="usa-prose"><%= t('.text') %></p>
+
+<%= button_to t('.button'), retire_team_hosted_form_path(@team, @hosted_form.uuid),
+              class: 'usa-button usa-button--danger margin-top-4 margin-bottom-2' %>
+<%= link_to t('forms.buttons.cancel'), team_hosted_form_path(@team, @hosted_form.uuid), class: 'usa-link' %>

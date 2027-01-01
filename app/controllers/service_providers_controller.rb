@@ -111,8 +111,11 @@ class ServiceProvidersController < AuthenticatedController
   end
 
   def destroy
-    service_provider.destroy
-    flash[:success] = I18n.t('notices.service_provider_deleted', issuer: service_provider.issuer)
+    if service_provider.destroy
+      flash[:success] = I18n.t('notices.service_provider_deleted', issuer: service_provider.issuer)
+    else
+      flash[:error] = service_provider.errors.full_messages.to_sentence
+    end
     redirect_to service_providers_path
   end
 

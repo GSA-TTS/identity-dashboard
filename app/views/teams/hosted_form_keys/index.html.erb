@@ -1,0 +1,46 @@
+<% content_for(:title, t('.title')) %>
+<% can_change = policy(@team).change_hosted_form_keys? %>
+<h1 class="usa-display"><%= t('.heading', team: @team.name) %></h1>
+<p class="usa-intro"><%= t('.intro') %></p>
+
+<% if @keyring.behind.any? %>
+  <div class="usa-alert usa-alert--error margin-bottom-3">
+    <div class="usa-alert__body">
+      <h2 class="usa-alert__heading"><%= t('teams.hosted_forms.key_alerts.behind.heading') %></h2>
+      <p class="usa-alert__text"><%= t('teams.hosted_form_keys.unconfirmed') %></p>
+      <% if can_change %>
+        <%= button_to t('.push'), push_team_hosted_form_keys_path(@team), class: 'usa-button margin-top-1' %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% { 'current' => @keyring.current, 'spare' => @keyring.spare }.each do |role, key| %>
+  <h2><%= t(".#{role}.heading") %></h2>
+  <p class="measure-4"><%= t(".#{role}.text") %></p>
+  <% if key %>
+    <p>
+      <span class="font-mono-xs"><%= short_key_id(key.kid) %></span><br>
+      <%= t('.made_by', who: key.created_by&.email || t('.someone'), on: hosted_form_date(key.updated_at)) %>
+    </p>
+  <% else %>
+    <p><%= t(".#{role}.none") %></p>
+  <% end %>
+  <% if can_change %>
+    <%= link_to key ? t(".#{role}.replace") : t(".#{role}.make"),
+                edit_team_hosted_form_key_path(@team, role),
+                class: class_names('usa-button', 'usa-button--outline': key || role == 'spare') %>
+  <% end %>
+<% end %>
+
+<h2><%= t('.keeping.heading') %></h2>
+<ul class="usa-list measure-4">
+  <% t('.keeping.list').each do |item| %>
+    <li><%= item %></li>
+  <% end %>
+</ul>
+<% unless can_change %>
+  <p class="usa-hint"><%= t('.admins_only') %></p>
+<% end %>
+
+<%= link_to t('teams.hosted_forms.back_to_forms'), team_hosted_forms_path(@team), class: 'usa-button usa-button--unstyled' %>

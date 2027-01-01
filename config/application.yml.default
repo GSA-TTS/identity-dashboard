@@ -41,11 +41,15 @@ users_per_page: 100
 
 # Feature Flags, options expected to be higher churn than the above settings
 api_token_required_enabled: false
+# Lets a team write forms that people fill in on their phone, and open what they send with a key that
+# stays in the browser. Publishing a form or changing a key sends it to the IdP.
+hosted_forms_enabled: false
 use_zendesk_modal_form: false
 
 development:
   dashboard_api_token: test_token
   devise_timeout_minutes: '480'
+  idp_hosted_forms_url: 'http://localhost:3000/api/agency'
   idp_sp_url: 'http://localhost:3000/api/service_provider'
   idp_url: http://localhost:3000
   mailer_domain: 'https://dashboard.login.gov'
@@ -55,6 +59,7 @@ development:
 production:
   dashboard_api_token: changeme
   disable_email_sending: false
+  idp_hosted_forms_url: changeme
   idp_sp_url: changeme
   idp_url: changeme
   mailer_domain: changeme
@@ -68,6 +73,7 @@ production:
   # Feature Flags, options expected to be higher churn than the above settings
 test:
   dashboard_api_token: sekret
+  idp_hosted_forms_url: 'http://idp.example.com/api/agency'
   idp_sp_url: 'http://idp.example.com/api/service_provider'
   idp_url: http://localhost:3000
   mailer_domain: 'https://dashboard.login.gov'

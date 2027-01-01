@@ -3,8 +3,53 @@ en:
   activerecord:
     errors:
       models:
+        hosted_form:
+          attributes:
+            acr_values:
+              inclusion: Choose who can send the form
+              verification_not_allowed: This configuration isn’t set up for identity verification. Change its level of service, or let anyone with an account send the form
+            name:
+              blank: Give the form a name
+              too_long: Use 200 characters or fewer for the name
+            notice:
+              too_long: Use 4,000 characters or fewer for the notice
+            retention_days:
+              in: Keep answers for 1 to 90 days
+              not_a_number: Keep answers for 1 to 90 days
+              not_an_integer: Keep answers for 1 to 90 days
+            service_provider:
+              published: The configuration can’t change once the form is published
+              required: Choose a configuration
+            shares:
+              need_verification: Login.gov can only fill in an email address unless people have verified their identity
+            statement:
+              too_long: Use 4,000 characters or fewer for what people sign
+        hosted_form_key:
+          attributes:
+            base:
+              not_a_key: That isn’t a key the portal can use. Make one on this page
+              private_key: That has the private half of a key in it, which should never be sent here. Nothing was saved. Make a new key
+              used_twice: That key is already in use. Make a new one
+        hosted_form_question:
+          attributes:
+            ask:
+              blank: Write the question
+              never_asked: The app won’t ask people to type a Social Security number, a password, a PIN, or an account or card number. Login.gov can fill in a Social Security number for you
+              too_long: Use 300 characters or fewer for the question
+            base:
+              too_many_questions: A form can have up to %{count} questions
+            help:
+              too_long: Use 500 characters or fewer for the help text
+            kind:
+              inclusion: Choose a kind of answer
+            options:
+              too_few: Write at least two choices, one on each line
+              too_long_each: Use 200 characters or fewer for each choice
+              too_many: Write %{count} choices or fewer
         service_provider:
           attributes:
+            base:
+              hosted_forms_in_use: This configuration has a form that people may still be sending. Retire the form, and delete the configuration after everything it was sent has been saved or has expired
             issuer:
               invalid: is not formatted correctly. The issuer must be a unique string with no spaces.
             certs:

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_12_194057) do
+ActiveRecord::Schema[8.0].define(version: 2027_01_01_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,6 +89,66 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_194057) do
     t.string "uuid"
     t.index ["name"], name: "index_groups_on_name", unique: true
     t.index ["uuid"], name: "index_groups_on_uuid", unique: true
+  end
+
+  create_table "hosted_form_keys", force: :cascade do |t|
+    t.bigint "group_id", null: false
+    t.string "role", null: false
+    t.json "seal", null: false
+    t.json "sign", null: false
+    t.bigint "created_by_id"
+    t.string "issuers", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_hosted_form_keys_on_created_by_id"
+    t.index ["group_id", "role"], name: "index_hosted_form_keys_on_group_id_and_role", unique: true
+  end
+
+  create_table "hosted_form_questions", force: :cascade do |t|
+    t.bigint "hosted_form_id", null: false
+    t.integer "position", null: false
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.text "ask", null: false
+    t.text "help"
+    t.string "options", default: [], null: false, array: true
+    t.boolean "optional", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hosted_form_id", "name"], name: "index_hosted_form_questions_on_hosted_form_id_and_name", unique: true
+  end
+
+  create_table "hosted_form_versions", force: :cascade do |t|
+    t.bigint "hosted_form_id", null: false
+    t.integer "number", null: false
+    t.text "definition", null: false
+    t.string "acr_values", null: false
+    t.string "prefill", default: [], null: false, array: true
+    t.integer "retention_days", null: false
+    t.boolean "sign_in_again", null: false
+    t.bigint "published_by_id"
+    t.datetime "confirmed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hosted_form_id", "number"], name: "index_hosted_form_versions_on_hosted_form_id_and_number", unique: true
+    t.index ["published_by_id"], name: "index_hosted_form_versions_on_published_by_id"
+  end
+
+  create_table "hosted_forms", force: :cascade do |t|
+    t.string "uuid", null: false
+    t.bigint "service_provider_id", null: false
+    t.string "name", null: false
+    t.text "notice"
+    t.text "statement"
+    t.string "acr_values", null: false
+    t.string "shares", default: [], null: false, array: true
+    t.integer "retention_days", null: false
+    t.boolean "sign_in_again", default: false, null: false
+    t.datetime "retired_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["service_provider_id"], name: "index_hosted_forms_on_service_provider_id"
+    t.index ["uuid"], name: "index_hosted_forms_on_uuid", unique: true
   end
 
   create_table "roles", force: :cascade do |t|
@@ -205,6 +265,12 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_194057) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "auth_tokens", "users"
+  add_foreign_key "hosted_form_keys", "groups"
+  add_foreign_key "hosted_form_keys", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "hosted_form_questions", "hosted_forms"
+  add_foreign_key "hosted_form_versions", "hosted_forms"
+  add_foreign_key "hosted_form_versions", "users", column: "published_by_id", on_delete: :nullify
+  add_foreign_key "hosted_forms", "service_providers"
   add_foreign_key "service_providers", "agencies"
   add_foreign_key "service_providers", "groups"
   add_foreign_key "wizard_steps", "users"
