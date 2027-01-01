@@ -124,6 +124,7 @@ jobs:
       - name: Install the Chrome version that GitLab uses
         run: |
           version=$(sed -n 's/^ENV CHROME_VERSION \(.*\)-1$/\1/p' dockerfiles/portal_ci.Dockerfile)
+          sudo apt-get remove -y -qq google-chrome-stable
           for name in chrome chromedriver; do
             curl -sSfL -o "$RUNNER_TEMP/$name.zip" "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/$name-linux64.zip"
             sudo unzip -q "$RUNNER_TEMP/$name.zip" -d /opt
@@ -186,6 +187,7 @@ jobs:
       - name: Install the Chrome version that GitLab uses
         run: |
           version=$(sed -n 's/^ENV CHROME_VERSION \(.*\)-1$/\1/p' dockerfiles/portal_ci.Dockerfile)
+          sudo apt-get remove -y -qq google-chrome-stable
           for name in chrome chromedriver; do
             curl -sSfL -o "$RUNNER_TEMP/$name.zip" "https://storage.googleapis.com/chrome-for-testing-public/$version/linux64/$name-linux64.zip"
             sudo unzip -q "$RUNNER_TEMP/$name.zip" -d /opt
