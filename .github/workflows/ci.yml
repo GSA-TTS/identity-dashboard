@@ -1,0 +1,183 @@
+# Runs the same checks as the `lint`, `check_changelog`, `migrate`, `accessibility-specs` and
+# `other-specs` jobs in .gitlab-ci.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  BUNDLE_WITHOUT: deploy:development:doc:production
+  DOCKER_DB_HOST: localhost
+  # These are for the throwaway databases below, not secrets.
+  POSTGRES_DB: identity-dashboard_test
+  POSTGRES_USER: postgres_user
+  POSTGRES_PASSWORD: postgres_password
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: make lint
+
+  changelog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.base_ref == 'main'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          # The pull request's own commits, not GitHub's test merge with main.
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+      - run: ./bin/changelog_check.rb -b origin/main -s "$HEAD_SHA"
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+  migrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RAILS_ENV: test
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:13.9
+        env:
+          POSTGRES_DB: identity-dashboard_test
+          POSTGRES_USER: postgres_user
+          POSTGRES_PASSWORD: postgres_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres_user"
+          --health-interval 2s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - run: bundle exec rake db:create db:migrate --trace
+      - run: git diff db/
+      - run: make lint_database_schema_files
+
+  specs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: test
+      AWS_REGION: us-west-2
+      AWS_SECRET_ACCESS_KEY: test
+      CAPYBARA_WAIT_TIME_SECONDS: 5
+      COVERAGE: 'true'
+      RAILS_ENV: test
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:13.9
+        env:
+          POSTGRES_DB: identity-dashboard_test
+          POSTGRES_USER: postgres_user
+          POSTGRES_PASSWORD: postgres_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres_user"
+          --health-interval 2s
+          --health-retries 30
+      redis:
+        image: public.ecr.aws/docker/library/redis:7.0
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Configure Redis
+        run: |
+          cat > config/application.yml <<'YAML'
+          test:
+            redis_url: 'redis://localhost:6379/0'
+          YAML
+      - run: bundle exec rake assets:precompile
+      - run: bundle exec rake db:setup
+      - run: mkdir -p coverage
+      - run: bundle exec rspec --exclude-pattern "spec/features/accessibility/*_spec.rb"
+
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [1, 2, 3, 4]
+    env:
+      AWS_ACCESS_KEY_ID: test
+      AWS_REGION: us-west-2
+      AWS_SECRET_ACCESS_KEY: test
+      CAPYBARA_WAIT_TIME_SECONDS: 5
+      RAILS_ENV: test
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:13.9
+        env:
+          POSTGRES_DB: identity-dashboard_test
+          POSTGRES_USER: postgres_user
+          POSTGRES_PASSWORD: postgres_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres_user"
+          --health-interval 2s
+          --health-retries 30
+      redis:
+        image: public.ecr.aws/docker/library/redis:7.0
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Configure Redis
+        run: |
+          cat > config/application.yml <<'YAML'
+          test:
+            redis_url: 'redis://localhost:6379/0'
+          YAML
+      - run: bundle exec rake assets:precompile
+      - run: bundle exec rake db:setup
+      - run: ls spec/features/accessibility/*_spec.rb | sed -n "${{ matrix.node }}~${{ strategy.job-total }}p" | xargs bundle exec rspec
