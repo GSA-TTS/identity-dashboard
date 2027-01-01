@@ -117,6 +117,12 @@ describe Extract do
       expect(extract.criteria).to eq([])
     end
 
+    it 'ignores spaces and commas around the issuers' do
+      extract = build(:extract, ticket: '0', criteria_list: "\n issuer:one , issuer:two,\n")
+
+      expect(extract.criteria).to eq(%w[issuer:one issuer:two])
+    end
+
     it 'should return an array of the issuer strings in the criteria_file' do
       extract = build(:extract, {
         ticket: '0',

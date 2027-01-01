@@ -39,7 +39,7 @@ class TeamsController < AuthenticatedController
   end
 
   def create
-    @team = Team.new(update_params_with_current_user)
+    @team = Team.new(params_with_current_user)
     @team.uuid = SecureRandom.uuid
 
     log_change
@@ -55,7 +55,7 @@ class TeamsController < AuthenticatedController
   end
 
   def update
-    @team.assign_attributes(update_params_with_current_user)
+    @team.assign_attributes(team_params)
     log_change
     if @team.save
       deploy_sandbox_agency_change
@@ -102,16 +102,10 @@ class TeamsController < AuthenticatedController
     params.require(:team).permit(:name, :agency_id, :description)
   end
 
-  def existing_user_ids
-    params[:user_ids]&.split(' ') || []
-  end
+  def params_with_current_user
+    return team_params if current_user.logingov_admin?
 
-  def update_params_with_current_user
-    if current_user.logingov_admin?
-      team_params
-    else
-      team_params.merge(user_ids: (existing_user_ids + [current_user.id.to_s]).uniq)
-    end
+    team_params.merge(user_ids: [current_user.id])
   end
 
   def update_errors

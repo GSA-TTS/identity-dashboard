@@ -33,7 +33,7 @@ class SecurityEventsController < ApplicationController # :nodoc:
   end
 
   def search
-    email = params[:email]
+    email = params[:email].to_s.strip
 
     if email.present?
       if (user = User.find_by(email:))
@@ -54,7 +54,12 @@ class SecurityEventsController < ApplicationController # :nodoc:
   end
 
   def assign_pagination
-    @prev_page = @security_events.prev_page && url_for(page: @security_events.prev_page)
-    @next_page = @security_events.next_page && url_for(page: @security_events.next_page)
+    @prev_page = page_url(@security_events.prev_page)
+    @next_page = page_url(@security_events.next_page)
+  end
+
+  # Keeps the search for one user's events from page to page
+  def page_url(page)
+    page && url_for({ page:, user_uuid: params[:user_uuid].presence }.compact)
   end
 end

@@ -21,13 +21,7 @@ class Extract
   # @return [Array<String>]
   def criteria
     # find whitespace- and/or comma-separated group_ids xor issuers
-    list_criteria = criteria_list.split(/,\s*|\s+/)
-    file_criteria ||= if criteria_file
-                        criteria_file.read.split(/,\s*|\s+/)
-                      else
-                        []
-                      end
-    @criteria ||= list_criteria.union(file_criteria)
+    @criteria ||= split_criteria(criteria_list).union(split_criteria(criteria_file&.read))
   end
 
   # @return [Array<String>]
@@ -106,6 +100,10 @@ class Extract
   end
 
   private
+
+  def split_criteria(text)
+    text.to_s.split(/[,\s]+/).compact_blank
+  end
 
   # @return [nil, ActiveModel::Errors]
   def file_and_or_list

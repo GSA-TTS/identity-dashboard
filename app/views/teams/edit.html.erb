@@ -11,7 +11,6 @@
         <li><%= u.email %></li>
       <% end %>
     </ul>
-    <%= hidden_field_tag "user_ids", [@team.users.map(&:id)] %>
     <% if policy(@team).edit? %>
       <%= link_to(
         "Manage users",

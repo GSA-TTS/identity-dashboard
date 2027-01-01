@@ -244,6 +244,11 @@ describe UsersController do
           patch :create, params: { user: { email: 'example@example.com' } }
           expect(response).to have_http_status(:found)
         end
+
+        it 'saves the email the way sign-in looks it up' do
+          patch :create, params: { user: { email: ' Example@Example.com ' } }
+          expect(User.exists?(email: 'example@example.com')).to be true
+        end
       end
 
       context 'when the user is invalid' do

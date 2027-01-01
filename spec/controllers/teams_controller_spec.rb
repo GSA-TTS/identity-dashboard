@@ -385,9 +385,18 @@ describe TeamsController do
               agency_id: team.agency_id,
               description: team.description,
             },
-            user_ids: "#{user.id} #{user1.id} #{user2.id}",
           }
           expect(team.users.count).to eq 3
+        end
+
+        it 'keeps a user who was added after the page was opened' do
+          patch :update, params: {
+            id: team.id,
+            team: { name: 'another name' },
+            user_ids: "#{user.id} #{user1.id}",
+          }
+          expect(team.reload.name).to eq('another name')
+          expect(team.users).to contain_exactly(user, user1, user2)
         end
       end
 
