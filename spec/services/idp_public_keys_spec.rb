@@ -37,6 +37,27 @@ RSpec.describe IdpPublicKeys do
     end
   end
 
+  describe '.jwks' do
+    let(:certs) { a_request(:get, 'http://idp.example.com/certs') }
+
+    before { allow(Rails.configuration).to receive(:oidc).and_return('idp_url' => 'http://idp.example.com') }
+
+    it 'asks the IdP again only for a key that it does not know' do
+      known = JSON::JWK.new(public_keys.first)[:kid]
+
+      expect(IdpPublicKeys.jwks.pluck(:kid)).to include(known)
+      expect(IdpPublicKeys.jwks(including: known).size).to eq(3)
+      expect(certs).to have_been_made.once
+
+      new_key = JSON::JWK.new(OpenSSL::PKey::RSA.new(2048).public_key)
+      stub_request(:get, 'http://idp.example.com/certs')
+        .to_return(body: { keys: [new_key] }.to_json)
+      expect(IdpPublicKeys.jwks(including: new_key[:kid]).pluck(:kid)).to eq([new_key[:kid]])
+      expect(IdpPublicKeys.jwks.pluck(:kid)).to eq([new_key[:kid]])
+      expect(certs).to have_been_made.twice
+    end
+  end
+
   subject(:loader) { IdpPublicKeys.new(idp_url: 'http://idp.example.com') }
 
   describe '#load_all' do

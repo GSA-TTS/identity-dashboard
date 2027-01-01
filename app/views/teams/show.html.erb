@@ -37,6 +37,15 @@
   ) %>
 <% end %>
 
+<% if policy(@team).view_hosted_forms? %>
+  <h2>Forms: (<%= @team.hosted_forms.count %>)</h2>
+  <%= link_to(
+    policy(@team).manage_hosted_forms? ? 'Manage forms' : 'View forms',
+    team_hosted_forms_path(@team),
+    class: 'margin-y-1 usa-button usa-button--outline',
+  ) %>
+<% end %>
+
 <h2>Configurations: (<%= @team.service_providers.count %>)</h2>
 <ul class="font-mono-xs margin-top-0 usa-list usa-list--unstyled">
   <% @team.service_providers.each do |app| %>

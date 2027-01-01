@@ -44,6 +44,8 @@ class IdentityConfig
       # (gsa.gov) or one full address (qa-tester@example.com).
       config.add(:email_recipient_allowlist, type: :comma_separated_string_list)
       config.add(:event_log_filename, type: :string)
+      config.add(:hosted_forms_enabled, type: :boolean)
+      config.add(:idp_hosted_forms_url, type: :string)
       config.add(:idp_sp_url, type: :string)
       config.add(:idp_url, type: :string)
       # The local_reports_folder is mainly for local developer environments

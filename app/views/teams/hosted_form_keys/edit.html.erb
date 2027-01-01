@@ -1,0 +1,54 @@
+<% content_for(:title, t(".#{@role}.title")) %>
+<h1 class="usa-display"><%= t(".#{@role}.heading") %></h1>
+<p class="usa-intro"><%= t('.intro') %></p>
+
+<%= render 'teams/hosted_forms/errors', record: @key %>
+
+<noscript>
+  <div class="usa-alert usa-alert--warning">
+    <div class="usa-alert__body"><p class="usa-alert__text"><%= t('.needs_javascript') %></p></div>
+  </div>
+</noscript>
+
+<%= form_with url: team_hosted_form_key_path(@team, @role), method: :put,
+              html: {
+                class: 'js-hosted-form-key',
+                autocomplete: 'off',
+                data: {
+                  file_name: "#{@team.name.parameterize}-#{@role}",
+                  text: t('teams.hosted_form_keys.page').to_json,
+                },
+              } do |form| %>
+  <%= form.hidden_field 'hosted_form_key[seal]', value: '', id: 'hosted_form_key_seal' %>
+  <%= form.hidden_field 'hosted_form_key[sign]', value: '', id: 'hosted_form_key_sign' %>
+
+  <ol class="usa-process-list">
+    <li class="usa-process-list__item">
+      <h2 class="usa-process-list__heading"><%= t('.make.heading') %></h2>
+      <p><%= t('.make.text') %></p>
+      <button type="button" class="usa-button usa-button--outline js-make"><%= t('.make.button') %></button>
+    </li>
+    <li class="usa-process-list__item">
+      <h2 class="usa-process-list__heading"><%= t('.save.heading') %></h2>
+      <p><%= t('.save.text') %></p>
+      <a href="#" class="usa-button usa-button--outline js-download display-none"><%= t('.save.button') %></a>
+    </li>
+    <li class="usa-process-list__item">
+      <h2 class="usa-process-list__heading"><%= t('.use.heading') %></h2>
+      <p><%= @key.persisted? ? t('.use.replacing') : t('.use.text') %></p>
+      <button type="submit" class="usa-button"><%= t('.use.button') %></button>
+    </li>
+  </ol>
+  <p class="text-bold js-status" role="status"></p>
+
+  <h2><%= t('.elsewhere.heading') %></h2>
+  <label class="usa-label" for="hosted_form_public_key"><%= t('.elsewhere.label') %></label>
+  <p class="usa-hint margin-top-05" id="hosted_form_public_key_hint"><%= t('.elsewhere.hint') %></p>
+  <input type="file" id="hosted_form_public_key" class="js-public-key" accept=".json,application/json"
+         aria-describedby="hosted_form_public_key_hint">
+<% end %>
+
+<p class="margin-top-4">
+  <%= link_to t('forms.buttons.cancel'), team_hosted_form_keys_path(@team), class: 'usa-button usa-button--unstyled' %>
+</p>
+<%= javascript_include_tag 'hosted_form_keys' %>

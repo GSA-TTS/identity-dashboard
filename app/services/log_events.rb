@@ -15,6 +15,67 @@ module LogEvents
     track_event("partner_portal_extract_#{action}", extracts_params)
   end
 
+  # Log when staff confirm that they have what someone sent, which deletes Login.gov's copy
+  # @param [String] form_id
+  # @param [String] submission_id
+  # @param [Integer] team_id
+  def hosted_form_acknowledged(form_id:, submission_id:, team_id:)
+    track_event('partner_portal_hosted_form_acknowledged', form_id:, submission_id:, team_id:)
+  end
+
+  # Log when a team writes or changes a form, before it is published
+  # @param [Hash] changes The changes to log
+  def hosted_form_changed(changes:)
+    track_event('partner_portal_hosted_form_changed', changes:)
+  end
+
+  # Log when a team deletes a form that was never published
+  # @param [Hash] changes The changes to log
+  def hosted_form_destroyed(changes:)
+    track_event('partner_portal_hosted_form_destroyed', changes:)
+  end
+
+  # Log when a team starts using another key for what people send
+  # @param [String] kid The ID of the new key
+  # @param [String] role Whether it is the current key or the spare
+  # @param [Boolean] confirmed Whether the IdP has it
+  # @param [Integer] team_id
+  def hosted_form_key_changed(kid:, role:, confirmed:, team_id:)
+    track_event('partner_portal_hosted_form_key_changed', kid:, role:, confirmed:, team_id:)
+  end
+
+  # Log when staff write to someone about what they sent. What they wrote is sealed.
+  # @param [String] form_id
+  # @param [String] submission_id
+  # @param [Integer] team_id
+  def hosted_form_message_sent(form_id:, submission_id:, team_id:)
+    track_event('partner_portal_hosted_form_message_sent', form_id:, submission_id:, team_id:)
+  end
+
+  # Log when staff take a sealed copy of what someone sent, to open in their browser or to save
+  # @param [String] form_id
+  # @param [String] submission_id
+  # @param [Integer] team_id
+  def hosted_form_picked_up(form_id:, submission_id:, team_id:)
+    track_event('partner_portal_hosted_form_picked_up', form_id:, submission_id:, team_id:)
+  end
+
+  # Log when a team publishes a version of a form
+  # @param [String] form_id
+  # @param [Integer] number The version
+  # @param [String] result What the IdP made of it
+  # @param [Integer] team_id
+  def hosted_form_published(form_id:, number:, result:, team_id:)
+    track_event('partner_portal_hosted_form_published', form_id:, number:, result:, team_id:)
+  end
+
+  # Log when a team stops taking a form
+  # @param [String] form_id
+  # @param [Integer] team_id
+  def hosted_form_retired(form_id:, team_id:)
+    track_event('partner_portal_hosted_form_retired', form_id:, team_id:)
+  end
+
   # Log that a user clicked on a link that we redirect to externally.
   # @param [Hash] properties A hash with details about a redirect
   # @option properties [String] :origin_url The page the user was on when clicking the link

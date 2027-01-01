@@ -67,6 +67,393 @@ en:
       new_team: New team
       add_users: Add users
       team_details: Team details
+    hosted_form_keys:
+      roles:
+        current: Key in use (%{kid})
+        spare: Spare (%{kid})
+        earlier: Earlier key (%{kid})
+      unconfirmed: Login.gov didn’t confirm your new key for every form. Until it does, people’s phones keep sealing to the old one, so keep the old file. Send the key again.
+      index:
+        title: Keys
+        heading: Keys for %{team}
+        intro: People’s phones seal what they send so that only your team’s key opens it. Login.gov can’t open it, and can’t get a lost key back for you.
+        made_by: Made by %{who} on %{on}
+        someone: someone who has left
+        push: Send the key again
+        admins_only: Only an admin of this team can change its keys.
+        current:
+          heading: Key in use
+          text: Staff choose this file to open what people send and to write back.
+          none: This team doesn’t have a key yet.
+          make: Make a key
+          replace: Replace this key
+        spare:
+          heading: Spare key
+          text: Everything is sealed to the spare as well, so you can still open it if you lose the other file.
+          none: This team doesn’t have a spare. If you lose the key in use, nobody can open what people have sent.
+          make: Make a spare
+          replace: Replace the spare
+        keeping:
+          heading: Looking after keys
+          list:
+            - Keep each file where your agency keeps its secrets. Anyone who has one, and can sign in here, can read what people send you.
+            - Keep the spare somewhere else, so you can’t lose both at once.
+            - Replace a key when someone who had the file leaves, or if it may have been copied.
+            - After you replace a key, keep the old file until everything sealed to it has been opened. The inbox shows which key each one needs.
+      edit:
+        intro: Your browser makes the key. The half that opens things goes into a file you save, and is never sent to the portal or to Login.gov.
+        needs_javascript: Making a key needs JavaScript, because the key is made in your browser.
+        current:
+          title: Make a key
+          heading: Make your team’s key
+        spare:
+          title: Make a spare key
+          heading: Make a spare key
+        make:
+          heading: Make it
+          text: This takes a moment.
+          button: Make a key
+        save:
+          heading: Save the file
+          text: Put it where your agency keeps its secrets. Nobody can make this file again.
+          button: Save the key file
+        use:
+          heading: Start using it
+          text: From then on, what people send is sealed to this key.
+          replacing: From then on, what people send is sealed to this key. Keep the old file until you have opened everything that was sealed to it.
+          button: Use this key
+        elsewhere:
+          heading: If you make keys somewhere else
+          label: Public key file
+          hint: A JSON file with the public halves, seal and sign. If it has the private halves too, they stay in your browser.
+      update:
+        success:
+          current: What people send from now on is sealed to the new key.
+          spare: What people send from now on is sealed to the new spare as well.
+      push:
+        success: Login.gov has your keys.
+      page:
+        about_file: This is a private key for forms that people send through Login.gov. Anyone who has it can read them. Keep it secret.
+        chosen: That key is ready. Select “Use this key” to start using it.
+        made: The key is made. Save the file next.
+        make_first: Make a key first.
+        not_a_key: That file isn’t a key that this page can read.
+        save_first: Save the key file first. Without it, nobody can open what people send.
+        saved: Check that the file was saved. Then select “Use this key”.
+        unsupported: This browser can’t make a key. Use a newer one.
+    hosted_form_questions:
+      kinds:
+        text: Short text
+        choice: Choose one
+        date: Date
+        number: Number
+        yesno: Yes or no
+      form:
+        ask: Question
+        help: Help text
+        help_hint: Optional. A line under the question.
+        kind: Kind of answer
+        options: Choices
+        options_hint: Only for “Choose one”. Write one on each line.
+        optional: People can skip this question
+      new:
+        title: Add a question
+        heading: Add a question to “%{name}”
+        submit: Add question
+      edit:
+        title: Change a question
+        heading: Change a question in “%{name}”
+        submit: Save question
+      create:
+        success: Question added. People get it when you publish.
+      update:
+        success: Question saved. People get the change when you publish.
+      destroy:
+        success: Question removed. People stop getting it when you publish.
+    hosted_form_submissions:
+      index:
+        title: Inbox
+        heading: Inbox for “%{name}”
+        intro: What people sent is sealed. Choose your team’s key file, and this page opens it in your browser. The key and what it opens are never sent to the portal.
+        filter: Show
+        statuses:
+          submitted: Waiting
+          acknowledged: Saved by your team
+          expired: Expired
+        about:
+          submitted: Login.gov keeps these until you save a copy and delete Login.gov’s, or until the date shown.
+          acknowledged: Your team saved these and Login.gov deleted its copy. To write to someone or read a reply, open your saved copy below.
+          expired: Nobody saved these in time, so Login.gov deleted them. They can’t be brought back.
+        empty:
+          submitted: Nothing is waiting.
+          acknowledged: Nothing has been saved yet.
+          expired: Nothing has expired.
+        needs_javascript: Opening these needs JavaScript, because they are opened in your browser.
+        not_reached: Login.gov didn’t answer, so this list may not be complete. Reload the page to try again.
+        key_file: Your team’s key file
+        key_file_hint: If something is sealed to an earlier key, choose that file too.
+        columns:
+          select: Select
+          received: Received
+          sealed_to: Opens with
+          submitted: Kept until
+          acknowledged: Saved
+          expired: Expired
+          actions: Open
+        select_label: Select what was received %{received}
+        open: Open
+        open_label: Open what was received %{received}
+        no_copy:
+          acknowledged: In your saved copy
+          expired: Deleted
+        messages_waiting:
+          one: 1 reply
+          other: "%{count} replies"
+        next: Next page
+        save_selected: Save sealed copies
+        delete_selected: Delete Login.gov’s copies
+        confirm:
+          heading: Delete Login.gov’s copies?
+          text: After this, the only copy is the file you saved. Check that it is where your agency keeps its records. This can’t be undone.
+          button: Delete Login.gov’s copies
+        reader: What this person sent
+        saved:
+          heading: Open a saved copy
+          label: Saved file
+          hint: A sealed copy that someone saved from this page. You still need the key.
+        cannot_open: Your role lets you see that these came in. An admin or developer on this team can open them.
+        back: Back to the form
+      page:
+        about_answers: These are someone’s answers and they are not sealed. Keep this file where your agency keeps its records.
+        about_copy: Sealed copies of what people sent. Open this file from the form’s inbox with your team’s key.
+        answer_no: "No"
+        answer_yes: "Yes"
+        answers_heading: What they answered
+        approve: Approve
+        approved: Approved.
+        cannot_show: This page can’t show this message. It may be sealed to a key you haven’t chosen.
+        choose_first: Select at least one first.
+        close: Close
+        decision: Decision
+        deleted: "Deleted from Login.gov: %{count}."
+        deleted_row: Saved and deleted
+        deleting: Deleting %{count} of %{total}…
+        delivered: Their phone has it
+        denied: Denied.
+        deny: Deny
+        documents: Documents came with this. Save the answers to get them.
+        from_them: They wrote
+        from_us: Your team wrote
+        hide_number: Hide
+        identity:
+          address: Address
+          birthdate: Date of birth
+          email: Email address
+          family_name: Last name
+          given_name: First name
+          phone: Phone number
+          social_security_number: Social Security number
+        identity_heading: From their Login.gov account
+        key_ready: "Ready to open what is sealed to: %{keys}"
+        kinds:
+          decision: Tell them what you decided
+          note: Send a note
+          question: Ask a question
+        messages_heading: Messages
+        no_answer: No answer
+        no_messages: Nobody has written anything yet.
+        not_a_copy: That isn’t a saved copy from this form’s inbox.
+        not_a_key: That file isn’t a key that this page can read.
+        not_delivered: Waiting for their phone to get it
+        not_verified: This person signed in to Login.gov. The form didn’t ask for a verified identity.
+        nothing_written: Write something first, and choose a decision if you’re sending one.
+        open_saved: Open what was received %{time}
+        opening: Opening…
+        other_words: These aren’t the words this form asks people to sign.
+        problems:
+          closed: This expired before your team picked it up, so nobody can write to this person about it.
+          contents: This couldn’t be opened. It was changed after it was sealed, or it was sealed for something else.
+          expired: This expired, and Login.gov deleted it.
+          failed: That didn’t work. Try again.
+          form: These answers are for a version of the form that the portal doesn’t have.
+          acknowledged: Your team already saved this, and Login.gov deleted its copy. Open your saved copy.
+          key: Choose the key file that this is sealed to.
+          keys_changed: Your team’s keys have changed. Reload this page and try again.
+          not_found: Login.gov doesn’t have this.
+          rate_limited: Login.gov asked this page to slow down. Wait a minute and try again.
+          signed_out: You may have been signed out. Reload this page.
+          statement: Login.gov’s statement about this doesn’t match it, so don’t rely on it. Contact your Login.gov account manager.
+          too_large: That is too long to send.
+          unsupported: This browser can’t open these. Use a newer one.
+        received: Received %{time}
+        remove: Delete Login.gov’s copy
+        replies: Choices they can pick from
+        replies_hint: Optional. Write one on each line. Without any, they write their own answer.
+        save: Save a sealed copy
+        save_answers: Save the answers, not sealed
+        save_first: Save a sealed copy first. Deleting Login.gov’s copy can’t be undone.
+        saved: "Saved: %{count}. Check that the file is where your agency keeps its records."
+        saving: Getting %{count} of %{total}…
+        send: Seal and send
+        sending: Sealing and sending…
+        sent: Sent. Login.gov tells them that there is a message, and not what it says.
+        sent_kinds:
+          decision: Your team decided
+          note: Your team wrote
+          question: Your team asked
+        show_number: Show
+        signed: They agreed to “%{words}” on %{time}.
+        signed_heading: What they signed
+        statement_unchecked: Login.gov no longer publishes the key it signed this with, so this page can’t check who it says sent this.
+        subject: Login.gov’s ID for them at your agency is %{id}. It is the one you get when they sign in.
+        verified: Login.gov verified who this person is on %{date}.
+        with_identity: Sent by Login.gov, above
+        words: Message
+        write: Write to this person
+    hosted_forms:
+      back_to_forms: Back to forms
+      back_to_team: Back to team details
+      errors:
+        heading: Fix these before you continue
+      key_alerts:
+        link: Go to keys
+        no_key:
+          heading: Your team needs a key
+          text: You can write a form now. Before you publish it, make the key that opens what people send.
+        no_spare:
+          heading: Make a spare key
+          text: If you lose the only key, nobody can open what people have sent. Not even Login.gov.
+        behind:
+          heading: Login.gov still has your old key
+          text: Keep the old key file, and send the new key again.
+      shares:
+        full_name: Full name
+        birth_date: Date of birth
+        address: Address
+        social_security_number: Social Security number
+        phone: Phone number
+        email: Email address
+      status:
+        draft: Draft
+        published: Published, version %{number}
+        unconfirmed: Version %{number} not confirmed
+        retired: Retired
+      index:
+        title: Forms
+        heading: Forms for %{team}
+        intro: People fill these in on their phone and send them to your team through Login.gov. Login.gov can’t read what they send.
+        new: New form
+        keys: Keys
+        empty: This team has no forms yet.
+        columns:
+          name: Form
+          configuration: Configuration
+          status: Status
+          inbox: Inbox
+        inbox: Open inbox
+        inbox_label: Open the inbox for %{name}
+        not_published: Not published
+      form:
+        name: Name
+        name_hint: What people call it, like “Ask for a payment plan”.
+        configuration: Configuration
+        configuration_hint: The one your agency signs people in with. It tells people who they are sending this to, and it can’t change once the form is published.
+        configuration_published: This can’t change, because people have been told that this is who they are sending it to.
+        identity: Who can send it
+        identity_options:
+          account: Anyone with a Login.gov account
+          account_hint: You know the same person is back. You don’t know who they are.
+          verified: Only people who have verified their identity
+          verified_hint: Login.gov has checked who they are. Someone who hasn’t done that yet does it first.
+        sign_in_again: Everyone signs in again before they start
+        shares: What Login.gov fills in
+        shares_hint: People agree to this before they start, and can’t send the form without it. Login.gov seals each one to your team. Phone number and email address come with the answers and aren’t shown in the form.
+        notice: Notice
+        notice_hint: Your Privacy Act statement, burden statement, and anything else the law says you have to show.
+        statement: What people sign
+        statement_hint: "For example: Everything here is true. If you leave this empty, they only say that they checked their answers."
+        retention_days: Days to keep answers for you
+        retention_days_hint: From 1 to %{most}. If nobody at your agency saves them by then, Login.gov deletes them and you can’t get them back.
+      new:
+        title: New form
+        heading: New form for %{team}
+        intro: Start with the settings. You add the questions next.
+        submit: Create form
+      create:
+        success: Form created. Add its questions next.
+      edit:
+        title: Form settings
+        heading: Settings for “%{name}”
+        intro: People get these changes when you publish again.
+        submit: Save settings
+      update:
+        success: Settings saved. People get the changes when you publish.
+      show:
+        changed: Changes not published
+        inbox: Open inbox
+        link_heading: Where people open it
+        link_hint: Put this link in an email, a letter or a QR code. It opens the app. There is no web page to fill the form in.
+        questions: Questions
+        filled_in: "The form starts with what Login.gov fills in: %{list}."
+        no_questions: There are no questions yet.
+        columns:
+          ask: Question
+          kind: Answer
+          name: Name in your data
+          actions: Change
+        optional: (can skip)
+        edit: Edit
+        edit_label: "Edit: %{ask}"
+        up: Move up
+        up_label: "Move up: %{ask}"
+        down: Move down
+        down_label: "Move down: %{ask}"
+        remove: Remove
+        remove_label: "Remove: %{ask}"
+        add_question: Add question
+        settings: Settings
+        configuration: Configuration
+        identity: Who can send it
+        shares: What Login.gov fills in
+        nothing_shared: Nothing
+        retention: How long Login.gov keeps answers for you
+        retention_days:
+          one: 1 day
+          other: "%{count} days"
+        sign_in_again: Everyone signs in again first
+        answer_yes: "Yes"
+        answer_no: "No"
+        edit_settings: Edit settings
+        publish_heading: Publish
+        publish_text: People get this form as it is now. A version that is published never changes, so anyone who already started an earlier one can still send it.
+        publish: Publish
+        reopen: Publish again
+        versions: Versions
+        version: Version %{number}
+        published_by: published by %{who} on %{on}
+        someone: someone who has left
+        not_confirmed: not confirmed by Login.gov
+        retire: Retire this form
+        delete: Delete this draft
+      publish:
+        published: Version %{number} is published. This is what people get from now on.
+        no_key: Make your team’s key first. Without one, nobody could open what people send.
+        no_questions: Add a question first.
+        unchanged: Nothing has changed since version %{number}.
+        unknown_issuer: Login.gov doesn’t have this configuration yet. Publish again after it has been deployed.
+        refused: "Login.gov didn’t take this: %{problems}."
+        unconfirmed: Login.gov didn’t confirm version %{number}, so people may not have it. Publish again to make sure.
+      retire_confirm:
+        title: Retire form
+        heading: Retire “%{name}”?
+        text: Nobody can start or send it after this, including people who are in the middle of it. What people already sent stays in the inbox. You can publish it again later.
+        button: Retire form
+      retire:
+        success: The form is retired. Nobody can send it now.
+        failed: Login.gov didn’t confirm this, so people can still send the form. Try again.
+      destroy:
+        success: "“%{name}” is deleted."
+        published: A form that was published can’t be deleted, because people may have sent it. Retire it instead.
     users:
       update:
         success_html: <p class="usa-alert__text">You've updated the role for <strong>%{email}</strong> to <strong>%{new_role_name}</strong></p>

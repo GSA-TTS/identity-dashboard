@@ -1,0 +1,13 @@
+<%# locals: (record:) %>
+<% if record.errors.any? %>
+  <div class="usa-alert usa-alert--error margin-bottom-3" role="alert">
+    <div class="usa-alert__body">
+      <h2 class="usa-alert__heading"><%= t('teams.hosted_forms.errors.heading') %></h2>
+      <ul class="usa-list">
+        <% record.errors.each do |error| %>
+          <li><%= error.message %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>
