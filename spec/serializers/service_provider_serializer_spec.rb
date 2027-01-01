@@ -51,6 +51,12 @@ RSpec.describe ServiceProviderSerializer do
       expect(as_json.keys).to_not include :protocol
     end
 
+    it 'sends null for an empty follow-up URL' do
+      service_provider.update!(post_idv_follow_up_url: '')
+
+      expect(as_json.fetch(:post_idv_follow_up_url)).to be_nil
+    end
+
     describe 'when the option "action: :show" is passed' do
       subject(:serializer) { ServiceProviderSerializer.new(service_provider, action: :show) }
       it 'passes the protocol attribute through' do
