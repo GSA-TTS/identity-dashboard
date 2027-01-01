@@ -1,0 +1,75 @@
+<% content_for(:title, t('teams.verifier_agents.new.title')) %>
+<h1 class="usa-display"><%= t('teams.verifier_agents.new.heading', team: @team.name) %></h1>
+<p class="usa-intro"><%= t('teams.verifier_agents.new.intro') %></p>
+
+<% if @verifier_agent.errors.any? %>
+  <div class="usa-alert usa-alert--error usa-alert--slim margin-bottom-3" role="alert">
+    <div class="usa-alert__body">
+      <h2 class="usa-alert__heading"><%= t('teams.verifier_agents.new.error_heading') %></h2>
+      <ul class="usa-list">
+        <% @verifier_agent.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>
+
+<%= form_with model: @verifier_agent, url: team_verifier_agents_path(@team), local: true, html: { autocomplete: 'off', class: 'usa-form usa-form--large' } do |form| %>
+  <fieldset class="usa-fieldset">
+    <legend class="usa-legend usa-sr-only"><%= t('teams.verifier_agents.new.legend') %></legend>
+
+    <div class="usa-form-group<%= ' usa-form-group--error' if @verifier_agent.errors[:name].any? %>">
+      <%= form.label :name, class: 'usa-label' do %>
+        <%= t('teams.verifier_agents.fields.name') %> <abbr class="text-secondary-dark text-no-underline" title="required">*</abbr>
+      <% end %>
+      <%= form.text_field :name, class: 'usa-input', required: true, maxlength: 128, 'aria-invalid': @verifier_agent.errors[:name].any? %>
+    </div>
+
+    <div class="usa-form-group">
+      <%= form.label :email, t('teams.verifier_agents.fields.email'), class: 'usa-label' %>
+      <div class="usa-hint" id="verifier_agent_email_hint"><%= t('teams.verifier_agents.new.email_hint') %></div>
+      <%= form.email_field :email, class: 'usa-input', 'aria-describedby': 'verifier_agent_email_hint' %>
+    </div>
+
+    <div class="usa-form-group<%= ' usa-form-group--error' if @verifier_agent.errors[:login_uuid].any? %>">
+      <%= form.label :login_uuid, t('teams.verifier_agents.fields.login_uuid'), class: 'usa-label' %>
+      <div class="usa-hint" id="verifier_agent_login_uuid_hint"><%= t('teams.verifier_agents.new.login_uuid_hint') %></div>
+      <%= form.text_field :login_uuid, class: 'usa-input', 'aria-describedby': 'verifier_agent_login_uuid_hint', 'aria-invalid': @verifier_agent.errors[:login_uuid].any? %>
+    </div>
+
+    <div class="usa-form-group<%= ' usa-form-group--error' if @verifier_agent.errors[:location_id].any? %>">
+      <%= form.label :location_id, class: 'usa-label' do %>
+        <%= t('teams.verifier_agents.fields.location_id') %> <abbr class="text-secondary-dark text-no-underline" title="required">*</abbr>
+      <% end %>
+      <div class="usa-hint" id="verifier_agent_location_id_hint"><%= t('teams.verifier_agents.new.location_id_hint') %></div>
+      <%= form.text_field :location_id, class: 'usa-input', required: true, maxlength: 64, 'aria-describedby': 'verifier_agent_location_id_hint', 'aria-invalid': @verifier_agent.errors[:location_id].any? %>
+    </div>
+
+    <div class="usa-form-group<%= ' usa-form-group--error' if @verifier_agent.errors[:trained_on].any? %>">
+      <%= form.label :trained_on, class: 'usa-label' do %>
+        <%= t('teams.verifier_agents.fields.trained_on') %> <abbr class="text-secondary-dark text-no-underline" title="required">*</abbr>
+      <% end %>
+      <div class="usa-hint" id="verifier_agent_trained_on_hint"><%= t('teams.verifier_agents.new.trained_on_hint') %></div>
+      <%= form.date_field :trained_on, class: 'usa-input', required: true,
+                          'aria-describedby': 'verifier_agent_trained_on_hint',
+                          'aria-invalid': @verifier_agent.errors[:trained_on].any? %>
+    </div>
+
+    <div class="usa-form-group<%= ' usa-form-group--error' if @verifier_agent.errors[:expires_at].any? %>">
+      <%= label_tag 'verifier_agent_expires_on', class: 'usa-label' do %>
+        <%= t('teams.verifier_agents.fields.expires') %> <abbr class="text-secondary-dark text-no-underline" title="required">*</abbr>
+      <% end %>
+      <div class="usa-hint" id="verifier_agent_expires_on_hint"><%= t('teams.verifier_agents.new.expires_hint') %></div>
+      <%= date_field_tag 'verifier_agent[expires_on]', @verifier_agent.expires_at&.to_date&.iso8601,
+                         id: 'verifier_agent_expires_on', class: 'usa-input', required: true,
+                         'aria-describedby': 'verifier_agent_expires_on_hint',
+                         'aria-invalid': @verifier_agent.errors[:expires_at].any? %>
+    </div>
+  </fieldset>
+
+  <div class="margin-top-4">
+    <%= form.submit t('teams.verifier_agents.new.submit'), class: 'usa-button' %>
+    <%= link_to t('forms.buttons.cancel'), team_verifier_agents_path(@team), class: 'usa-button usa-button--unstyled margin-left-2' %>
+  </div>
+<% end %>

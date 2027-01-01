@@ -1,0 +1,33 @@
+<% content_for(:title, t('teams.verifier_agents.edit.title')) %>
+<h1 class="usa-display"><%= t('teams.verifier_agents.edit.heading', name: @verifier_agent.name) %></h1>
+<p class="usa-intro"><%= t('teams.verifier_agents.edit.intro') %></p>
+
+<% if @verifier_agent.errors.any? %>
+  <div class="usa-alert usa-alert--error usa-alert--slim margin-bottom-3" role="alert">
+    <div class="usa-alert__body">
+      <h2 class="usa-alert__heading"><%= t('teams.verifier_agents.new.error_heading') %></h2>
+      <ul class="usa-list">
+        <% @verifier_agent.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>
+
+<%= form_with model: @verifier_agent, url: team_verifier_agent_path(@team, @verifier_agent.uuid), method: :patch, local: true, html: { autocomplete: 'off', class: 'usa-form usa-form--large' } do |form| %>
+  <div class="usa-form-group<%= ' usa-form-group--error' if @verifier_agent.errors[:trained_on].any? %>">
+    <%= form.label :trained_on, class: 'usa-label' do %>
+      <%= t('teams.verifier_agents.fields.trained_on') %> <abbr class="text-secondary-dark text-no-underline" title="required">*</abbr>
+    <% end %>
+    <div class="usa-hint" id="verifier_agent_trained_on_hint"><%= t('teams.verifier_agents.new.trained_on_hint') %></div>
+    <%= form.date_field :trained_on, class: 'usa-input', required: true,
+                        'aria-describedby': 'verifier_agent_trained_on_hint',
+                        'aria-invalid': @verifier_agent.errors[:trained_on].any? %>
+  </div>
+
+  <div class="margin-top-4">
+    <%= form.submit t('teams.verifier_agents.edit.submit'), class: 'usa-button' %>
+    <%= link_to t('forms.buttons.cancel'), team_verifier_agents_path(@team), class: 'usa-button usa-button--unstyled margin-left-2' %>
+  </div>
+<% end %>

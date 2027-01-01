@@ -1,0 +1,71 @@
+<% content_for(:title, t('teams.verifier_agents.index.title')) %>
+<h1 class="usa-display"><%= t('teams.verifier_agents.index.heading', team: @team.name) %></h1>
+<p class="usa-intro"><%= t('teams.verifier_agents.index.intro') %></p>
+
+<% if can_manage? %>
+  <div class="border-bottom-1px border-primary-light padding-bottom-2 margin-bottom-2">
+    <%= link_to t('teams.verifier_agents.index.add'),
+                new_team_verifier_agent_path(@team),
+                class: 'usa-button usa-button--outline' %>
+  </div>
+<% end %>
+
+<% if @verifier_agents.empty? %>
+  <p><%= t('teams.verifier_agents.index.empty') %></p>
+<% else %>
+  <table class="usa-table usa-table--stacked">
+    <caption class="usa-sr-only"><%= t('teams.verifier_agents.index.caption', team: @team.name) %></caption>
+    <thead>
+      <tr>
+        <th scope="col"><%= t('teams.verifier_agents.fields.name') %></th>
+        <th scope="col"><%= t('teams.verifier_agents.fields.account') %></th>
+        <th scope="col"><%= t('teams.verifier_agents.fields.location_id') %></th>
+        <th scope="col"><%= t('teams.verifier_agents.fields.expires') %></th>
+        <th scope="col"><%= t('teams.verifier_agents.fields.trained_until') %></th>
+        <th scope="col"><%= t('teams.verifier_agents.fields.status') %></th>
+        <% if can_manage? %>
+          <th scope="col"><%= t('teams.verifier_agents.fields.actions') %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @verifier_agents.each do |agent| %>
+        <tr>
+          <th scope="row" data-label="<%= t('teams.verifier_agents.fields.name') %>"><%= agent.name %></th>
+          <td data-label="<%= t('teams.verifier_agents.fields.account') %>"><%= agent.email || agent.login_uuid %></td>
+          <td data-label="<%= t('teams.verifier_agents.fields.location_id') %>"><%= agent.location_id %></td>
+          <td data-label="<%= t('teams.verifier_agents.fields.expires') %>"><%= agent.expires_at.to_date.iso8601 %></td>
+          <td data-label="<%= t('teams.verifier_agents.fields.trained_until') %>"><%= agent.trained_until.iso8601 %></td>
+          <td data-label="<%= t('teams.verifier_agents.fields.status') %>">
+            <% if agent.expired? %>
+              <span class="usa-tag bg-base"><%= t('teams.verifier_agents.status.expired') %></span>
+            <% elsif agent.training_expired? %>
+              <span class="usa-tag bg-secondary-dark"><%= t('teams.verifier_agents.status.training_expired') %></span>
+            <% elsif agent.linked %>
+              <span class="usa-tag bg-success-dark"><%= t('teams.verifier_agents.status.linked') %></span>
+            <% elsif agent.pushed_at %>
+              <span class="usa-tag bg-secondary-dark"><%= t('teams.verifier_agents.status.not_linked') %></span>
+            <% else %>
+              <span class="usa-tag bg-base-dark"><%= t('teams.verifier_agents.status.not_sent') %></span>
+            <% end %>
+          </td>
+          <% if can_manage? %>
+            <td data-label="<%= t('teams.verifier_agents.fields.actions') %>">
+              <%= link_to t('teams.verifier_agents.edit.link'),
+                          edit_team_verifier_agent_path(@team, agent.uuid),
+                          class: 'usa-link margin-right-2',
+                          'aria-label': t('teams.verifier_agents.edit.link_label', name: agent.name) %>
+              <%= link_to t('teams.verifier_agents.remove.link'),
+                          team_verifier_agent_remove_confirm_path(@team, agent.uuid),
+                          class: 'usa-link',
+                          'aria-label': t('teams.verifier_agents.remove.link_label', name: agent.name) %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p class="usa-hint"><%= t('teams.verifier_agents.index.status_hint') %></p>
+<% end %>
+
+<%= link_to t('teams.verifier_agents.index.back'), team_path(@team), class: 'usa-button usa-button--unstyled' %>

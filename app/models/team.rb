@@ -13,6 +13,7 @@ class Team < ApplicationRecord
                                inverse_of: :team
   has_many :team_memberships, foreign_key: 'group_id', inverse_of: :team, dependent: :destroy
   has_many :users, through: :team_memberships, dependent: :destroy
+  has_many :verifier_agents, foreign_key: 'group_id', inverse_of: :team, dependent: :destroy
 
   validates :name, presence: true, uniqueness: true
 

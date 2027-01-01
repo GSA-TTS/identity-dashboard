@@ -88,6 +88,65 @@ en:
           </p><p class="usa-prose margin-bottom-0">
           If you remove this user, they will no longer be able to see configurations associated with the team using this email address.
           </p>
+    verifier_agents:
+      push_failed: The change is saved here, but Login.gov did not confirm it yet. Try again, or contact your Login.gov account manager.
+      fields:
+        name: Full name
+        account: Login.gov account
+        email: Login.gov account email
+        login_uuid: Login.gov account UUID
+        location_id: Location ID
+        expires: Authorized until
+        trained_on: Date they passed the assessment
+        trained_until: Training good until
+        status: Status
+        actions: Actions
+      status:
+        linked: Linked
+        not_linked: No matching account
+        not_sent: Not yet sent
+        expired: Expired
+        training_expired: Training out of date
+      index:
+        title: In-person verifiers
+        heading: In-person verifiers for %{team}
+        intro: Employees your agency has authorized to verify a person in front of them with the Login with America app. Each one needs their own Login.gov account with a passkey.
+        add: Add verifier
+        empty: This team has no in-person verifiers.
+        caption: In-person verifiers for %{team}
+        status_hint: Linked means Login.gov found the account. A verifier who is removed, expired or out of training can no longer verify anyone.
+        back: Back to team details
+      new:
+        title: Add in-person verifier
+        heading: Add an in-person verifier to %{team}
+        intro: Only add an employee your agency has trained and authorized to verify people in person.
+        legend: Verifier details
+        email_hint: The email on their Login.gov account. Give this or the account UUID.
+        login_uuid_hint: Optional. Use it in place of the email if you have it.
+        location_id_hint: The office or site where they verify people. Letters, numbers, dots, dashes and underscores.
+        trained_on_hint: The day they last passed the assessment on comparing faces, after training in fraud, coercion and privacy. It counts for one year.
+        expires_hint: At most one year from today. Renew the authorization by adding them again.
+        error_heading: Check the verifier details
+        submit: Add verifier
+      create:
+        success: "%{name} can now verify people in person for this team."
+      edit:
+        title: Record new assessment
+        link: Record assessment
+        link_label: Record new assessment for %{name}
+        heading: Record a new assessment for %{name}
+        intro: Verifiers are assessed again every year. Login.gov refuses a verifier whose last assessment is more than a year old.
+        submit: Save assessment date
+      update:
+        success: "The new assessment for %{name} is recorded."
+      remove:
+        link: Remove
+        link_label: Remove %{name}
+        confirm_title: Remove in-person verifier
+        confirm_html: Are you sure you want to remove <span class="text-bold">%{name}</span> from <span class="text-bold">%{team}</span>?
+        consequence: Login.gov will refuse their next verification at once. Verifications they already completed stay in place.
+        button: Remove verifier
+        success: "%{name} can no longer verify people for this team."
   users:
     rbac_description: Select which access level this user will have. Users with the admin role will be able to make changes to user permissions and access. 
   team_memberships:

@@ -13,3 +13,23 @@ en:
           attributes:
             user_id:
               taken: '%{value} is already a member of the team.'
+        verifier_agent:
+          attributes:
+            base:
+              email_or_login_uuid: Give the Login.gov account email or the account UUID
+            expires_at:
+              in_past: must be after today
+              too_far: must be no more than one year from today
+            login_uuid:
+              invalid: is not a valid UUID
+            trained_on:
+              in_future: must not be after today
+              too_old: must be within the last year
+    attributes:
+      verifier_agent:
+        name: Full name
+        email: Login.gov account email
+        login_uuid: Login.gov account UUID
+        location_id: Location ID
+        expires_at: Authorized until
+        trained_on: Date they passed the assessment

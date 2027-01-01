@@ -41,6 +41,19 @@ class TeamPolicy < BasePolicy # :nodoc: all
     edit? || user.logingov_readonly?
   end
 
+  # Anyone on the team, and Login.gov staff, can see who the agency has authorized
+  # to verify people in person.
+  def view_verifier_agents?
+    IdentityConfig.store.verifier_agents_enabled && show?
+  end
+
+  # Only a team admin or a Login.gov admin can add or remove a verifier. Developers
+  # and readonly roles cannot, because a verifier can raise someone's identity
+  # assurance level.
+  def manage_verifier_agents?
+    IdentityConfig.store.verifier_agents_enabled && edit?
+  end
+
   class Scope < BasePolicy::Scope
     def resolve
       return scope if user_has_login_staff_role?
