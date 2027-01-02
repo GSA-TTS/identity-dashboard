@@ -1,0 +1,75 @@
+<%= page_heading t('saml_metadata.review.heading') %>
+<p class="usa-intro"><%= t('saml_metadata.review.intro') %></p>
+<div class="wizard-main">
+  <% if @import.errors.any? %>
+    <div class="usa-alert usa-alert--error" role="alert">
+      <div class="usa-alert__body">
+        <p class="usa-alert__text"><%= t('saml_metadata.review.error') %></p>
+      </div>
+    </div>
+  <% end %>
+  <% if @import.notes.any? %>
+    <div class="usa-alert usa-alert--warning">
+      <div class="usa-alert__body">
+        <h2 class="usa-alert__heading"><%= t('saml_metadata.review.notes_heading') %></h2>
+        <ul class="usa-list">
+          <% @import.notes.uniq.each do |note| %>
+            <li><%= note %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+  <%= simple_form_for(@import, url: saml_metadata_path, method: :put, html: {
+        autocomplete: 'off',
+        class: 'service-provider-form',
+      }) do |form| %>
+    <%= form.hidden_field :encoded_metadata %>
+    <% %i[issuer acs_url assertion_consumer_logout_service_url].each do |field| %>
+      <%= form.input field,
+                     required: false,
+                     input_html: { class: 'usa-input' },
+                     label: accessible_label(form, t("simple_form.labels.service_provider.#{field}"), field),
+                     hint: t("saml_metadata.review.#{field}_hint") %>
+    <% end %>
+    <%= form.input :block_encryption,
+                   collection: ServiceProvider.block_encryptions.keys,
+                   input_html: { class: 'usa-select' },
+                   label: accessible_label(form, t('simple_form.labels.service_provider.block_encryption'), :block_encryption),
+                   include_blank: false,
+                   required: false,
+                   hint: t('saml_metadata.review.block_encryption_hint') %>
+    <% if @import.certificates.any? %>
+      <fieldset class="wizard-field">
+        <legend class="usa-sr-only"><%= t('saml_metadata.review.certificates') %></legend>
+        <div class="usa-label__group">
+          <p class="usa-label"><%= t('saml_metadata.review.certificates') %></p>
+          <p class="usa-hint"><%= t('saml_metadata.review.certificates_hint') %></p>
+        </div>
+        <div class="usa-input__container">
+          <% @import.certificates.each do |certificate| %>
+            <% fingerprint = SamlMetadataImport.fingerprint(certificate.pem) %>
+            <% x509 = ServiceProviderCertificate.new(OpenSSL::X509::Certificate.new(certificate.pem)) %>
+            <%= render 'service_providers/certificate', certificate: x509 do %>
+              <p><%= t("saml_metadata.review.certificate_use.#{certificate.use}") %></p>
+              <%= check_box_tag 'saml_metadata_import[fingerprints][]',
+                                fingerprint,
+                                Array(@import.fingerprints).include?(fingerprint),
+                                id: "certificate_#{fingerprint}",
+                                class: 'usa-checkbox__input' %>
+              <%= label_tag "certificate_#{fingerprint}",
+                            t('saml_metadata.review.use_certificate', serial: x509.serial),
+                            class: 'usa-checkbox__label' %>
+            <% end %>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+    <div class="wizard-footer">
+      <%= form.submit t('saml_metadata.review.submit'), class: 'usa-button' %>
+      <%= link_to t('saml_metadata.back'),
+                  new_saml_metadata_path,
+                  class: 'usa-button usa-button--outline' %>
+    </div>
+  <% end %>
+</div>

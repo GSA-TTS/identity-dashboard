@@ -1,0 +1,49 @@
+<%= page_heading t('saml_metadata.new.heading') %>
+<p class="usa-intro"><%= t('saml_metadata.new.intro') %></p>
+<div class="wizard-main">
+  <% if @error %>
+    <div class="usa-alert usa-alert--error" role="alert">
+      <div class="usa-alert__body">
+        <p class="usa-alert__text"><%= @error %></p>
+      </div>
+    </div>
+  <% end %>
+  <%= form_with url: saml_metadata_path, method: :post, multipart: true, html: { autocomplete: 'off' } do |form| %>
+    <div class="wizard-field">
+      <div class="usa-label__group">
+        <%= form.label :metadata_file, t('saml_metadata.new.file_label'), class: 'usa-label' %>
+        <p class="usa-hint" id="metadata_file_hint">
+          <%= t('saml_metadata.new.file_hint', limit: SamlMetadataReader::MAX_BYTES / 1.kilobyte) %>
+        </p>
+      </div>
+      <div class="usa-input__container">
+        <%= form.file_field :metadata_file,
+                            class: 'usa-file-input',
+                            accept: '.xml,text/xml,application/xml,application/samlmetadata+xml',
+                            aria: { describedby: 'metadata_file_hint' } %>
+      </div>
+    </div>
+    <div class="wizard-field">
+      <div class="usa-label__group">
+        <%= form.label :metadata_text, t('saml_metadata.new.text_label'), class: 'usa-label' %>
+        <p class="usa-hint" id="metadata_text_hint"><%= t('saml_metadata.new.text_hint') %></p>
+      </div>
+      <div class="usa-input__container">
+        <%= form.text_area :metadata_text,
+                           value: params[:metadata_text],
+                           class: 'usa-textarea font-mono-xs',
+                           spellcheck: false,
+                           aria: { describedby: 'metadata_text_hint' } %>
+      </div>
+    </div>
+    <div class="wizard-footer">
+      <%= form.submit t('saml_metadata.new.submit'), class: 'usa-button', data: { disable_with: false } %>
+      <%= link_to t('saml_metadata.new.skip'),
+                  service_config_wizard_path('authentication'),
+                  class: 'usa-button usa-button--outline' %>
+      <%= link_to t('saml_metadata.back'),
+                  service_config_wizard_path('protocol'),
+                  class: 'usa-button usa-button--outline' %>
+    </div>
+  <% end %>
+</div>

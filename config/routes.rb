@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   resources :users, except: %i[edit]
   resources :banners, except: :destroy
   resources :service_config_wizard, except: %i[index edit]
+  resource :saml_metadata, only: %i[new create update], controller: 'saml_metadata'
   resources :auth_tokens, only: %i[index new create]
 
   get '/teams/all' => 'teams#all'
