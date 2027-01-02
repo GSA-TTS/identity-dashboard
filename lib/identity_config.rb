@@ -64,6 +64,8 @@ class IdentityConfig
       config.add(:salesforce_consumer_key, type: :string, allow_nil: true)
       config.add(:salesforce_consumer_secret, type: :string, allow_nil: true)
       config.add(:salesforce_instance_url, type: :string, allow_nil: true)
+      # Offers to fill in a SAML app from its metadata file in the guided setup
+      config.add(:saml_metadata_import_enabled, type: :boolean)
       config.add(:saml_sp_issuer, type: :string)
       config.add(:saml_sp_private_key, type: :string)
       config.add(:saml_sp_private_key_password, type: :string)

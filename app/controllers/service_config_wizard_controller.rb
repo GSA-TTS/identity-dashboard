@@ -69,6 +69,7 @@ class ServiceConfigWizardController < AuthenticatedController
     if valid? && @model.save
       log.wizard_step_updated(step_name: step)
       return save_to_service_provider if step == wizard_steps.last
+      return redirect_to new_saml_metadata_path if offer_saml_metadata?
 
       skip_step
     else
@@ -246,6 +247,11 @@ class ServiceConfigWizardController < AuthenticatedController
     # Remove ial from params so it doesn't conflict with strong parameters.
     # The existing IAL value is preserved in wizard_form_data.
     params[:wizard_step]&.delete(:ial)
+  end
+
+  def offer_saml_metadata?
+    IdentityConfig.store.saml_metadata_import_enabled &&
+      step?('protocol') && @model.saml? && !@model.existing_service_provider?
   end
 
   def skippable

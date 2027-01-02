@@ -1,0 +1,58 @@
+en:
+  saml_metadata:
+    back: Back
+    saved: The values from your metadata file are filled in on the next pages. You can still change them.
+    new:
+      heading: Fill in from a metadata file
+      intro: Most SAML software can export its settings as one XML file, often called service provider metadata. Add it here to fill in the issuer, addresses, certificate and encryption. You can check everything before it is used.
+      file_label: Metadata file
+      file_hint: An XML file of up to %{limit} KB.
+      text_label: Or paste the metadata
+      text_hint: If you also choose a file, the file is used.
+      submit: Read metadata
+      skip: Skip and fill in by hand
+    review:
+      heading: Check what we read
+      intro: Nothing is saved yet. Correct anything that is wrong. You can leave a field empty and fill it in later.
+      error: Please check the errors in the form below and submit again.
+      notes_heading: Before you continue
+      issuer_hint: The entity ID in the file. It cannot be changed after the configuration is created.
+      acs_url_hint: Where Login.gov sends people back after they sign in.
+      assertion_consumer_logout_service_url_hint: Where Login.gov sends people back after they sign out. Optional.
+      block_encryption_hint: How Login.gov encrypts what it sends to your app.
+      certificates: Public certificates
+      certificates_hint: Login.gov uses these to check requests from your app and to encrypt what it sends back.
+      certificate_use:
+        both: The file says this is for signing and encryption.
+        encryption: The file says this is for encryption only.
+        signing: The file says this is for signing.
+        unstated: The file does not say what this is for, so it counts for signing and encryption.
+      use_certificate: Add certificate %{serial}
+      submit: Use these values
+    errors:
+      blank: Choose a metadata file or paste its contents.
+      too_large: The metadata is larger than %{limit} KB. Export the metadata of this app only, not of a whole federation.
+      invalid_xml: This is not valid XML. Export the metadata file again, and do not edit it.
+      doctype: This file has a document type declaration (DOCTYPE), which we do not accept. Remove it or export the file again.
+      not_metadata: This file does not describe a SAML service provider. Look for "SP metadata" or "service provider metadata" in your software.
+      identity_provider: This file describes an identity provider, not your app. Look for "SP metadata" or "service provider metadata" in your software.
+    notes:
+      list_with_more:
+        one: "%{items} and %{count} more"
+        other: "%{items} and %{count} more"
+      several_apps: The file describes more than one app. We read the first one.
+      issuer_missing: The file has no entity ID, so you need to enter the issuer.
+      acs_missing: The file has no Assertion Consumer Service (ACS) address that Login.gov can use, so you need to enter one.
+      acs_others: "Login.gov uses one ACS address. We did not use: %{addresses}"
+      acs_unusable: "Login.gov can only send its response to a web address with the HTTP-POST binding. We did not use: %{addresses}"
+      logout_missing: The file has no logout address. You can add one if your app supports it.
+      logout_unusable: The file has a logout address, but not one that is a web address with the HTTP-POST binding. Login.gov cannot use it.
+      logout_others: "Login.gov uses one logout address. We did not use: %{addresses}"
+      encryption_missing: The file does not say which encryption your app supports. Check the setting below.
+      encryption_unsupported: "Login.gov can encrypt with aes256-gcm or aes256-cbc. The file only lists: %{methods}. Turn on one of ours in your app, and check the setting below."
+      certificate_missing: The file has no certificate we can read. You need to upload one later.
+      certificate_unreadable: The file has a certificate that we cannot read. We left it out.
+      certificate_expired: The file has a certificate that has expired. It is not selected below.
+      certificate_chain: The file has a chain of certificates. We show only your app's own certificate, not the ones that issued it.
+      key_without_certificate: The file has a key without a certificate. Login.gov needs a certificate, so we left the key out.
+      separate_certificates: The file has separate certificates for signing and encryption. Login.gov uses one certificate for both. We selected the signing one. Set up your app to decrypt with the same certificate.
