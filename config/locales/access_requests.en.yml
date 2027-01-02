@@ -1,0 +1,93 @@
+en:
+  access_requests:
+    next_steps: A person on the Login.gov team reads every request. They may call your office, using a number on your government's official website, to check that you work there. We will email you with a question or a decision.
+    usual_wait: This usually takes %{wait}.
+    fields:
+      answer: Your answer
+      created_at: Sent
+      decided_at: Decided
+      decline_reason: Reason for declining
+      email: Work email
+      government_name: Name of the government
+      job_title: Role or job title
+      name: Full name
+      project: What they want to build
+      question: Our question
+      reviewer: Reviewed by
+      state: State or territory
+      status: Status
+      verification: How it was checked
+      website: Official website
+    form:
+      heading: Work for a state or local government without a .gov address?
+      intro: Ask for access to the Partner Portal sandbox here. Cities, counties, school districts and special districts can all ask.
+      error: Please check the errors in the form below and send it again.
+      government_name_hint: "Example: City of Springfield"
+      state_prompt: "- Select a state or territory -"
+      website_hint: "Example: https://www.springfield.example.org"
+      email_hint: If your work email is not in this list, add it to your Login.gov account and sign in here again.
+      project: What do you want to build?
+      project_hint: For example, sign-in for a page where residents pay a water bill.
+      submit: Send request
+    status:
+      pending:
+        heading: We have your request
+        body: You asked for access for %{government}. We will write to %{email}.
+      question_asked:
+        heading: We have a question about your request
+        body: You asked for access for %{government}. Please answer this question so that we can continue.
+        submit: Send answer
+      approved:
+        heading: Your request is approved
+        body: You have access for %{government}. Sign in again to create a team.
+      declined:
+        heading: We could not approve your request
+        body: You asked for access for %{government}. This is why we declined.
+    index:
+      heading: Access requests
+      intro: People at state and local governments without a .gov address who asked for access to the sandbox. Nobody gets access until an admin approves their request.
+      undecided: Waiting
+      decided: Decided
+      none: No requests.
+      status:
+        pending: Waiting for review
+        question_asked: Waiting for an answer
+        approved: Approved
+        declined: Declined
+    review:
+      back: Back to all requests
+      already_decided: Someone else already decided on this request. Nothing was changed.
+      question_asked: Your question was sent to %{email}.
+      approved: "%{email} can now sign in and create a team."
+      declined: We told %{email} that the request was declined.
+      approve:
+        heading: Approve
+        label: How did you check that this person works there?
+        hint: For example, a call to a number on the official website. Look up the website and the number yourself, and do not use ones from the request. Only staff see this.
+        submit: Approve and add this person
+      ask:
+        heading: Ask a question
+        label: Question
+        hint: We email this to the person. They answer in the portal.
+        submit: Send question
+      decline:
+        heading: Decline
+        label: Reason
+        hint: We email this to the person.
+        submit: Decline request
+  access_request_mailer:
+    received:
+      subject: We have your request for access to the %{portal_label}
+      body: You asked for access for %{government}. A person on the Login.gov team will read your request. They may call your office to check that you work there. We will email you with a question or a decision.
+    question_asked:
+      subject: A question about your request for access to the %{portal_label}
+      body: "We have a question about your request:"
+      next: To answer, sign in to the portal with the same Login.gov account.
+    approved:
+      subject: You now have access to the %{portal_label}
+      body: Your request for access is approved.
+      next: Sign in to the portal with the same Login.gov account. You can then create a team and add your colleagues. The team form asks for an agency. Choose "Other local or tribal government", or your state if you work for a state agency.
+    declined:
+      subject: Your request for access to the %{portal_label}
+      body: "We could not approve your request for access. This is why:"
+      next: If you think this is a mistake, write to partners@login.gov.

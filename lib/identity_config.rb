@@ -19,6 +19,11 @@ class IdentityConfig
       #    ./  / /\ \   | \ \  \ \
       #       / /  \ \  | |\ \  \7
       #        "     "    "  "
+      # How long a review of an access request usually takes, such as "5 business days".
+      # Blank leaves the sentence out.
+      config.add(:access_request_usual_wait, type: :string)
+      # Lets state and local governments without a .gov address ask for access to the sandbox
+      config.add(:access_requests_enabled, type: :boolean)
       config.add(:admin_email, type: :string)
       config.add(:api_token_required_enabled, type: :boolean)
       config.add(:asset_host, type: :string)

@@ -1,0 +1,4 @@
+<% @paragraphs.each do |paragraph| %>
+  <%= simple_format(h(paragraph)) %>
+<% end %>
+<p><%= link_to portal_label, root_url %></p>

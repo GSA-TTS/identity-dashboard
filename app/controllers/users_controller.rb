@@ -1,6 +1,7 @@
 # Controller for admin-only Users pages
 class UsersController < ApplicationController
   include ModelChanges
+  include AccessRequestApplicant
 
   before_action -> { authorize User, :manage_users? }, except: %i[index none show]
   before_action -> { authorize User }, only: [:index, :none]
@@ -71,7 +72,9 @@ class UsersController < ApplicationController
     redirect_to users_path
   end
 
-  def none; end
+  def none
+    @access_request = applicant_access_request
+  end
 
   private
 

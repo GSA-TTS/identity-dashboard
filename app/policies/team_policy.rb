@@ -8,7 +8,7 @@ class TeamPolicy < BasePolicy # :nodoc: all
   def create?
     return user_has_login_admin_role? if IdentityConfig.store.prod_like_env
 
-    user_has_login_admin_role? || user_is_gov_partner?
+    user_has_login_admin_role? || user_is_gov_partner? || user&.approved_for_teams?
   end
 
   def destroy?
@@ -28,7 +28,7 @@ class TeamPolicy < BasePolicy # :nodoc: all
   def new?
     return user_has_login_admin_role? if IdentityConfig.store.prod_like_env
 
-    user_has_login_admin_role? || user_is_gov_partner?
+    user_has_login_admin_role? || user_is_gov_partner? || user&.approved_for_teams?
   end
 
   def show?

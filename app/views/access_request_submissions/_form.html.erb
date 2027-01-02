@@ -1,0 +1,55 @@
+<%#
+locals:
+- access_request (a new AccessRequest)
+%>
+<h2><%= t('access_requests.form.heading') %></h2>
+<p><%= t('access_requests.form.intro') %></p>
+<p><%= t('access_requests.next_steps') %> <%= access_request_usual_wait %></p>
+<%= simple_form_for(access_request, url: access_request_submission_path, method: :post, html: { class: 'maxw-tablet' }) do |form| %>
+  <% if access_request.errors.any? %>
+    <div class="usa-alert usa-alert--error" role="alert">
+      <div class="usa-alert__body">
+        <p class="usa-alert__text"><%= t('access_requests.form.error') %></p>
+      </div>
+    </div>
+  <% end %>
+  <%= form.input :government_name,
+                 label: t('access_requests.fields.government_name'),
+                 hint: t('access_requests.form.government_name_hint'),
+                 label_html: { class: 'usa-input-required' },
+                 input_html: { class: 'usa-input', maxlength: 200 } %>
+  <%= form.input :state,
+                 required: true,
+                 collection: AccessRequest::STATES,
+                 prompt: t('access_requests.form.state_prompt'),
+                 label: t('access_requests.fields.state'),
+                 label_html: { class: 'usa-input-required' },
+                 input_html: { class: 'usa-select' } %>
+  <%= form.input :website,
+                 label: t('access_requests.fields.website'),
+                 hint: t('access_requests.form.website_hint'),
+                 label_html: { class: 'usa-input-required' },
+                 input_html: { class: 'usa-input', type: 'url', maxlength: 200 } %>
+  <%= form.input :name,
+                 label: t('access_requests.fields.name'),
+                 label_html: { class: 'usa-input-required' },
+                 input_html: { class: 'usa-input', autocomplete: 'name', maxlength: 200 } %>
+  <%= form.input :job_title,
+                 label: t('access_requests.fields.job_title'),
+                 label_html: { class: 'usa-input-required' },
+                 input_html: { class: 'usa-input', autocomplete: 'organization-title', maxlength: 200 } %>
+  <%= form.input :email,
+                 collection: applicant_emails,
+                 include_blank: false,
+                 label: t('access_requests.fields.email'),
+                 hint: t('access_requests.form.email_hint'),
+                 label_html: { class: 'usa-input-required' },
+                 input_html: { class: 'usa-select' } %>
+  <%= form.input :project,
+                 as: :usa_textarea,
+                 label: t('access_requests.form.project'),
+                 hint: t('access_requests.form.project_hint'),
+                 label_html: { class: 'usa-label usa-input-required' },
+                 input_html: { class: 'usa-textarea', maxlength: 2000 } %>
+  <%= form.submit t('access_requests.form.submit'), class: 'usa-button margin-top-3' %>
+<% end %>
