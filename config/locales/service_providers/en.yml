@@ -8,6 +8,32 @@ en:
     submit_request: Submit a request
     two_weeks: Please allow two weeks for integration launch or change requests.
   moved_to_prod_html: This configuration has been moved to the <a href="https://portal.login.gov">production Partner Portal</a> and can no longer be edited here.
+  recent_errors:
+    heading: Recent errors
+    intro:
+      one: "These are the errors in sign-in requests that named this app in the last day. Anyone can send a request that names your app, so some may not come from it. To protect people's privacy, we don't keep what the requests said."
+      other: "These are the errors in sign-in requests that named this app in the last %{count} days. Anyone can send a request that names your app, so some may not come from it. To protect people's privacy, we don't keep what the requests said."
+    none:
+      one: "No errors in the last day. A request that doesn't have this app's issuer isn't counted."
+      other: "No errors in the last %{count} days. A request that doesn't have this app's issuer isn't counted."
+    unavailable: We couldn't check for errors. Reload this page in a few minutes to try again.
+    checked_at: "Last checked: %{time}"
+    documentation: How to fix it
+    table:
+      step: Step
+      problem: Problem
+      count: Times
+      last_seen: Last seen
+    steps:
+      oidc_request_authorization: OpenID Connect sign-in request
+      oidc_token_request: OpenID Connect token request
+      oidc_bearer_token_auth: OpenID Connect user info request
+      oidc_logout_requested: OpenID Connect logout request
+      oidc_logout_submitted: OpenID Connect logout confirmation
+      saml_auth_request: SAML sign-in request
+      saml_logout_request: SAML logout request
+      saml_remote_logout_request: SAML remote logout request
+      other: Another step
   service_provider_form:
     wizard_steps:
       intro: Getting started

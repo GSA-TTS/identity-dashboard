@@ -25,6 +25,9 @@ email_recipient_allowlist: ''
 newrelic_license_key: changeme
 prod_like_env: false
 rack_timeout_service_timeout_seconds: '15'
+# Asks the sign-in service which errors an app's requests had. Needs idp_sp_url and
+# dashboard_api_token, and recent_integration_errors_enabled in the sign-in service.
+recent_errors_enabled: false
 redis_pool_size: 5
 redis_url: redis://localhost:6379/0
 report_turnover_day: 4

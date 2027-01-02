@@ -1,0 +1,49 @@
+<%#
+locals:
+- recent_errors (required) A RecentErrors for the service provider
+%>
+<section class="margin-bottom-5" aria-labelledby="recent-errors-heading">
+  <h2 class="margin-bottom-1" id="recent-errors-heading"><%= t('recent_errors.heading') %></h2>
+  <% if !recent_errors.available? %>
+    <p><%= t('recent_errors.unavailable') %></p>
+  <% else %>
+    <% if recent_errors.all.empty? %>
+      <p><%= t('recent_errors.none', count: recent_errors.days) %></p>
+    <% else %>
+      <p><%= t('recent_errors.intro', count: recent_errors.days) %></p>
+      <table class="usa-table usa-table--stacked width-full">
+        <caption class="usa-sr-only"><%= t('recent_errors.heading') %></caption>
+        <thead>
+          <tr>
+            <th scope="col"><%= t('recent_errors.table.step') %></th>
+            <th scope="col"><%= t('recent_errors.table.problem') %></th>
+            <th scope="col"><%= t('recent_errors.table.count') %></th>
+            <th scope="col"><%= t('recent_errors.table.last_seen') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recent_errors.all.each do |error| %>
+            <tr>
+              <td data-label="<%= t('recent_errors.table.step') %>"><%= t("recent_errors.steps.#{error.step}", default: t('recent_errors.steps.other')) %></td>
+              <td data-label="<%= t('recent_errors.table.problem') %>">
+                <% if error.parameter %>
+                  <code class="text-bold"><%= error.parameter %></code><br>
+                <% end %>
+                <%= error.message %>
+                <% if error.documentation_url %>
+                  <br>
+                  <%= link_to error.documentation_url, class: 'usa-link usa-link--external', target: '_blank', rel: 'noopener' do %>
+                    <%= t('recent_errors.documentation') %><span class="usa-sr-only">: <%= error.message %></span>
+                  <% end %>
+                <% end %>
+              </td>
+              <td data-label="<%= t('recent_errors.table.count') %>"><%= number_with_delimiter(error.times) %></td>
+              <td data-label="<%= t('recent_errors.table.last_seen') %>"><%= recent_errors_time(error.last_seen_at) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+    <p class="text-italic"><%= t('recent_errors.checked_at', time: recent_errors_time(recent_errors.checked_at)) %></p>
+  <% end %>
+</section>
