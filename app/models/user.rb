@@ -10,6 +10,7 @@ class User < ApplicationRecord
   has_many :teams, through: :team_memberships
   has_many :service_providers, through: :teams
   has_many :security_events, dependent: :destroy
+  has_many :access_requests, dependent: :nullify
 
   validates :email, presence: true, format: { with: Devise.email_regexp }
 
@@ -101,6 +102,11 @@ class User < ApplicationRecord
 
   def gov_partner?
     ALLOWLISTED_DOMAINS.any? { |domain| email.end_with? domain }
+  end
+
+  # Someone at a state or local government without a .gov address, approved by a Login.gov admin
+  def approved_for_teams?
+    AccessRequest.enabled? && access_requests.approved.exists?
   end
 
   def primary_role

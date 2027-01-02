@@ -1,0 +1,8 @@
+<%= page_heading t('access_requests.index.heading') %>
+<p class="usa-intro"><%= t('access_requests.index.intro') %></p>
+
+<h2><%= t('access_requests.index.undecided') %></h2>
+<%= render 'table', access_requests: @undecided_requests, decided: false %>
+
+<h2><%= t('access_requests.index.decided') %></h2>
+<%= render 'table', access_requests: @decided_requests, decided: true %>

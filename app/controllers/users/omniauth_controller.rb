@@ -2,14 +2,17 @@ module Users
   # Controller for Login.gov authentication via Omniauth
   class OmniauthController < ApplicationController
     include TeamHelper
+    include AccessRequestApplicant
 
     def callback
       omniauth_info = request.env['omniauth.auth']['info']
       @user = UserSession.new(omniauth_info).call
 
       if @user && (can_edit_teams?(@user) || can_create_teams?(@user))
+        forget_applicant
         sign_in_and_redirect
       else
+        remember_applicant(omniauth_info, @user)
         redirect_to users_none_url
       end
     end

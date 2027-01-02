@@ -6,7 +6,7 @@ module TeamHelper # :nodoc:
   end
 
   def can_create_teams?(user)
-    allowlisted_user?(user) || user.logingov_admin?
+    allowlisted_user?(user) || user.logingov_admin? || user.approved_for_teams?
   end
 
   def allowlisted_user?(user)

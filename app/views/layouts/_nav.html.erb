@@ -71,6 +71,11 @@
                   <li class="usa-nav__submenu-item">
                     <%= link_to 'Users', users_path %>
                   </li>
+                  <% if policy(AccessRequest).index? %>
+                    <li class="usa-nav__submenu-item">
+                      <%= link_to t('access_requests.index.heading'), access_requests_path %>
+                    </li>
+                  <% end %>
                   <li class="usa-nav__submenu-item">
                     <%= link_to 'All teams', teams_all_path %>
                   </li>

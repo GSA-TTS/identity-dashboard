@@ -1,0 +1,44 @@
+<%= page_heading @access_request.government_name %>
+<p class="usa-intro"><%= t("access_requests.index.status.#{@access_request.status}") %></p>
+
+<dl class="bold-definition maxw-tablet">
+  <% %i[state website name job_title email project question answer verification decline_reason].each do |field| %>
+    <% value = @access_request.attribute_in_database(field) %>
+    <% next if value.blank? %>
+    <dt><%= t("access_requests.fields.#{field}") %></dt>
+    <dd class="margin-bottom-2"><%= simple_format(h(value), { class: 'margin-top-05' }) %></dd>
+  <% end %>
+  <dt><%= t('access_requests.fields.created_at') %></dt>
+  <dd class="margin-bottom-2"><%= @access_request.created_at.to_date.to_fs(:long) %></dd>
+  <% if @access_request.decided_at_in_database %>
+    <dt><%= t('access_requests.fields.decided_at') %></dt>
+    <dd class="margin-bottom-2"><%= @access_request.decided_at.to_date.to_fs(:long) %></dd>
+    <dt><%= t('access_requests.fields.reviewer') %></dt>
+    <dd class="margin-bottom-2"><%= @access_request.reviewer&.email %></dd>
+  <% end %>
+</dl>
+
+<% if @access_request.undecided? && policy(@access_request).decide? %>
+  <% [
+       [:approve, :verification],
+       [:ask, :question],
+       [:decline, :decline_reason],
+     ].each do |action, field| %>
+    <section class="maxw-tablet margin-top-4">
+      <h2><%= t("access_requests.review.#{action}.heading") %></h2>
+      <%= simple_form_for(@access_request, url: [action, @access_request], method: :post, html: { id: "#{action}_form" }) do |form| %>
+        <%= form.input field,
+                       required: true,
+                       as: :usa_textarea,
+                       label: t("access_requests.review.#{action}.label"),
+                       hint: t("access_requests.review.#{action}.hint"),
+                       label_html: { class: 'usa-label usa-input-required' },
+                       input_html: { class: 'usa-textarea', maxlength: 2000 } %>
+        <%= form.submit t("access_requests.review.#{action}.submit"),
+                        class: "usa-button margin-top-2 #{'usa-button--outline' unless action == :approve}" %>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>
+
+<p class="margin-top-4"><%= link_to t('access_requests.review.back'), access_requests_path, class: 'usa-link' %></p>

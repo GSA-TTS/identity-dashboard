@@ -10,9 +10,33 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_12_12_194057) do
+ActiveRecord::Schema[8.0].define(version: 2027_01_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "access_requests", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "name", null: false
+    t.string "job_title", null: false
+    t.string "government_name", null: false
+    t.string "state", null: false
+    t.string "website", null: false
+    t.text "project", null: false
+    t.string "status", default: "pending", null: false
+    t.text "question"
+    t.text "answer"
+    t.text "verification"
+    t.text "decline_reason"
+    t.integer "user_id"
+    t.integer "reviewer_id"
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_access_requests_on_email_when_undecided", unique: true, where: "((status)::text = ANY ((ARRAY['pending'::character varying, 'question_asked'::character varying])::text[]))"
+    t.index ["reviewer_id"], name: "index_access_requests_on_reviewer_id"
+    t.index ["status"], name: "index_access_requests_on_status"
+    t.index ["user_id"], name: "index_access_requests_on_user_id"
+  end
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -202,6 +226,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_12_194057) do
     t.index ["user_id"], name: "index_wizard_steps_on_user_id"
   end
 
+  add_foreign_key "access_requests", "users", column: "reviewer_id", on_delete: :nullify
+  add_foreign_key "access_requests", "users", on_delete: :nullify
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "auth_tokens", "users"

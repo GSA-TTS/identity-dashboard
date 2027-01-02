@@ -11,6 +11,15 @@ Rails.application.routes.draw do
   get '/env' => 'env#index'
   get '/internal_reports/user_permissions' => 'internal_reports#user_permissions'
 
+  resource :access_request_submission, only: %i[create update]
+  resources :access_requests, only: %i[index show] do
+    member do
+      post :ask
+      post :approve
+      post :decline
+    end
+  end
+
   resources :users, except: %i[edit]
   resources :banners, except: :destroy
   resources :service_config_wizard, except: %i[index edit]

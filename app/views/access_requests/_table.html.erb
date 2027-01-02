@@ -1,0 +1,45 @@
+<%#
+locals:
+- access_requests
+- decided (Boolean, whether to say who decided and when)
+%>
+<% if access_requests.empty? %>
+  <p><%= t('access_requests.index.none') %></p>
+<% else %>
+  <div class="usa-table-container--scrollable" tabindex="0">
+    <table class="usa-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= t('access_requests.fields.government_name') %></th>
+          <th scope="col"><%= t('access_requests.fields.state') %></th>
+          <th scope="col"><%= t('access_requests.fields.email') %></th>
+          <th scope="col"><%= t('access_requests.fields.status') %></th>
+          <% if decided %>
+            <th scope="col"><%= t('access_requests.fields.reviewer') %></th>
+            <th scope="col"><%= t('access_requests.fields.decided_at') %></th>
+          <% else %>
+            <th scope="col"><%= t('access_requests.fields.created_at') %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% access_requests.each do |access_request| %>
+          <tr>
+            <th scope="row">
+              <%= link_to access_request.government_name, access_request_path(access_request), class: 'usa-link' %>
+            </th>
+            <td><%= access_request.state %></td>
+            <td><%= access_request.email %></td>
+            <td><%= t("access_requests.index.status.#{access_request.status}") %></td>
+            <% if decided %>
+              <td><%= access_request.reviewer&.email %></td>
+              <td><%= access_request.decided_at.to_date.to_fs(:long) %></td>
+            <% else %>
+              <td><%= access_request.created_at.to_date.to_fs(:long) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -1,0 +1,33 @@
+<%#
+locals:
+- access_request (an AccessRequest that was already sent)
+%>
+<h2><%= t("access_requests.status.#{access_request.status_was}.heading") %></h2>
+<p>
+  <%= t(
+        "access_requests.status.#{access_request.status_was}.body",
+        government: access_request.government_name,
+        email: access_request.email,
+      ) %>
+</p>
+<% case access_request.status_was %>
+<% when 'pending' %>
+  <p><%= t('access_requests.next_steps') %> <%= access_request_usual_wait %></p>
+<% when 'question_asked' %>
+  <blockquote class="margin-left-2 padding-left-2 border-left-05 border-base-lighter">
+    <%= simple_format(h(access_request.question)) %>
+  </blockquote>
+  <%= simple_form_for(access_request, url: access_request_submission_path, method: :patch, html: { class: 'maxw-tablet' }) do |form| %>
+    <%= form.input :answer,
+                   required: true,
+                   as: :usa_textarea,
+                   label: t('access_requests.fields.answer'),
+                   label_html: { class: 'usa-label usa-input-required' },
+                   input_html: { class: 'usa-textarea', maxlength: 2000 } %>
+    <%= form.submit t('access_requests.status.question_asked.submit'), class: 'usa-button margin-top-3' %>
+  <% end %>
+<% when 'declined' %>
+  <blockquote class="margin-left-2 padding-left-2 border-left-05 border-base-lighter">
+    <%= simple_format(h(access_request.decline_reason)) %>
+  </blockquote>
+<% end %>

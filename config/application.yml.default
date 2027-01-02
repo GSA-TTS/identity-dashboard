@@ -1,6 +1,7 @@
 # These settings are common across environments, but may be overridden
 # in any particular environment
 
+access_request_usual_wait: ''
 admin_email: 'partners@login.gov'
 asset_host: ''
 assets_version: '1.0'
@@ -40,10 +41,13 @@ serve_static_files: 'false'
 users_per_page: 100
 
 # Feature Flags, options expected to be higher churn than the above settings
+access_requests_enabled: false
 api_token_required_enabled: false
 use_zendesk_modal_form: false
 
 development:
+  access_request_usual_wait: 5 business days
+  access_requests_enabled: true
   dashboard_api_token: test_token
   devise_timeout_minutes: '480'
   idp_sp_url: 'http://localhost:3000/api/service_provider'
