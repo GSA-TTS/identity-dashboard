@@ -1,0 +1,48 @@
+<%#
+locals:
+- live_settings (required) A LiveSettings for the service provider
+%>
+<% alert_type = { live: 'success', waiting: 'warning', not_live: 'warning', unknown: 'info' }.fetch(live_settings.state) %>
+<section class="usa-alert usa-alert--<%= alert_type %> margin-bottom-4" aria-labelledby="live-settings-heading">
+  <div class="usa-alert__body">
+    <h2 class="usa-alert__heading" id="live-settings-heading"><%= t("live_settings.#{live_settings.state}.heading") %></h2>
+    <p class="usa-alert__text"><%= t("live_settings.#{live_settings.state}.body") %></p>
+    <% if live_settings.state != :unknown %>
+      <p class="usa-alert__text margin-top-1">
+        <%= t('live_settings.last_saved', date: live_settings_time(service_provider.updated_at)) %>
+        <% if live_settings.live_changed_at %>
+          <br>
+          <%= t('live_settings.live_changed', date: live_settings_time(live_settings.live_changed_at)) %>
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+</section>
+
+<% if live_settings.differences.any? %>
+  <div class="margin-bottom-4">
+    <table class="usa-table usa-table--stacked width-full">
+      <caption><%= t('live_settings.table.caption') %></caption>
+      <thead>
+        <tr>
+          <th scope="col"><%= t('live_settings.table.setting') %></th>
+          <th scope="col"><%= t('live_settings.table.live') %></th>
+          <th scope="col"><%= t('live_settings.table.saved') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% live_settings.differences.each do |difference| %>
+          <tr>
+            <th scope="row" data-label="<%= t('live_settings.table.setting') %>"><%= t("live_settings.settings.#{difference.setting}") %></th>
+            <% if difference.setting == :help_text %>
+              <td colspan="2"><%= t('live_settings.help_text_differs') %></td>
+            <% else %>
+              <td class="text-wrap" data-label="<%= t('live_settings.table.live') %>"><%= live_settings_value(difference.live) %></td>
+              <td class="text-wrap" data-label="<%= t('live_settings.table.saved') %>"><%= live_settings_value(difference.saved) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -46,6 +46,7 @@ class IdentityConfig
       config.add(:event_log_filename, type: :string)
       config.add(:idp_sp_url, type: :string)
       config.add(:idp_url, type: :string)
+      config.add(:live_settings_check_enabled, type: :boolean)
       # The local_reports_folder is mainly for local developer environments
       # or other non-prod environments where we want to test the reports feature without
       # requiring a new S3 bucket. In production, it should not be set.

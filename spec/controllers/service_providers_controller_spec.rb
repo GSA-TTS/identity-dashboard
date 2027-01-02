@@ -604,7 +604,10 @@ describe ServiceProvidersController do
       }
 
       expect(ServiceProviderUpdater).to_not have_received(:post_update)
-      expect(flash[:notice]).to eq(I18n.t('notices.service_provider_saved', issuer: sp.issuer))
+      expect(flash[:notice]).to eq(
+        I18n.t('notices.service_provider_saved', issuer: sp.issuer) +
+        I18n.t('notices.production_not_live_html'),
+      )
     end
 
     context 'help_text config' do

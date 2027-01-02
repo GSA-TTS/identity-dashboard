@@ -2,6 +2,7 @@
 class ServiceConfigWizardController < AuthenticatedController
   include ::Wicked::Wizard
   include ModelChanges
+  include SavedAppNotice
 
   STEPS = WizardStep::STEPS
   steps(*STEPS)
@@ -296,10 +297,7 @@ class ServiceConfigWizardController < AuthenticatedController
     if form.saved?
       return publish_service_provider unless IdentityConfig.store.prod_like_env
 
-      flash[:notice] = I18n.t(
-        'notices.service_provider_saved',
-        issuer: draft_service_provider.issuer,
-      )
+      flash[:notice] = saved_app_notice(draft_service_provider, :service_provider_saved)
     else
       flash[:error] = form.compile_errors
     end
@@ -308,9 +306,9 @@ class ServiceConfigWizardController < AuthenticatedController
   def publish_service_provider
     if ServiceProviderUpdater.post_update(body_attributes) == 200
       flash[:notice] = if @model.existing_service_provider?
-                         I18n.t('notices.service_providers_refreshed')
+                         saved_app_notice(draft_service_provider, :service_providers_refreshed)
                        else
-                         I18n.t('notices.service_providers_refreshed_new')
+                         saved_app_notice(draft_service_provider, :service_providers_refreshed_new)
                        end
     else
       flash[:error] = I18n.t('notices.service_providers_refresh_failed')

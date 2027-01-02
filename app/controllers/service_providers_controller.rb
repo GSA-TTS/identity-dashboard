@@ -2,6 +2,7 @@
 # Pages include the legacy Long Form, and newer Guided Flow for #new/edit
 class ServiceProvidersController < AuthenticatedController
   include ModelChanges
+  include SavedAppNotice
 
   before_action -> { authorize ServiceProvider }, only: %i[index all deleted]
   before_action -> { authorize service_provider }, only: %i[show edit update destroy]
@@ -54,6 +55,7 @@ class ServiceProvidersController < AuthenticatedController
     end
 
     @service_provider_versions = policy_scope(@service_provider.versions).reverse_order
+    @live_settings = LiveSettings.for(service_provider)
     @show_status_indicator = IdentityConfig.store.prod_like_env &&
                              service_provider.prod_config? &&
                              policy(service_provider).see_status?
@@ -171,7 +173,7 @@ class ServiceProvidersController < AuthenticatedController
 
     if form.saved?
       if IdentityConfig.store.prod_like_env
-        flash[:notice] = I18n.t('notices.service_provider_saved', issuer: service_provider.issuer)
+        flash[:notice] = saved_app_notice(service_provider, :service_provider_saved)
       else
         publish_service_provider(initial_action)
       end
@@ -185,9 +187,9 @@ class ServiceProvidersController < AuthenticatedController
   def publish_service_provider(initial_action)
     if ServiceProviderUpdater.post_update(body_attributes) == 200
       flash[:notice] = if initial_action == :edit
-                         I18n.t('notices.service_providers_refreshed')
+                         saved_app_notice(service_provider, :service_providers_refreshed)
                        else
-                         I18n.t('notices.service_providers_refreshed_new')
+                         saved_app_notice(service_provider, :service_providers_refreshed_new)
                        end
     else
       flash[:error] = I18n.t('notices.service_providers_refresh_failed')

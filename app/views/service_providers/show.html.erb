@@ -6,6 +6,10 @@
   <%= render partial: 'moved_to_prod_notice' %>
 <% end %>
 
+<% if @live_settings %>
+  <%= render partial: 'live_settings', locals: { live_settings: @live_settings } %>
+<% end %>
+
 <% if service_provider.prod_config? && !service_provider.moved_to_prod? %>
   <%= render partial: 'prod_config_call_to_action' %>
 <% end %>
@@ -162,7 +166,11 @@
 </h2>
 
 <% service_provider.certificates.each do |certificate| %>
-  <%= render partial: 'certificate', locals: { certificate: certificate } %>
+  <%= render 'certificate', certificate: certificate do %>
+    <% if @live_settings %>
+      <p class="margin-bottom-0 text-bold"><%= t("live_settings.certificate.#{@live_settings.certificate_state(certificate)}") %></p>
+    <% end %>
+  <% end %>
 <% end %>
 
 <hr>
