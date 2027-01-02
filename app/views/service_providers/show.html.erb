@@ -2,12 +2,11 @@
 <%= link_to 'View configs', '/service_providers', :class => 'usa-link' %>
 
 <h1 class="usa-display">Details for "<%= service_provider.friendly_name %>"</h1>
-<% if service_provider.moved_to_prod? %>
-  <%= render partial: 'moved_to_prod_notice' %>
-<% end %>
-
 <% if @live_settings %>
   <%= render partial: 'live_settings', locals: { live_settings: @live_settings } %>
+<% end %>
+<% if service_provider.moved_to_prod? %>
+  <%= render partial: 'moved_to_prod_notice' %>
 <% end %>
 
 <% if service_provider.prod_config? && !service_provider.moved_to_prod? %>
