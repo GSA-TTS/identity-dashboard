@@ -55,6 +55,7 @@ class IdentityConfig
       config.add(:post_logout_redirect_uri, type: :string)
       config.add(:prod_like_env, type: :boolean)
       config.add(:rack_timeout_service_timeout_seconds, type: :integer)
+      config.add(:recent_errors_enabled, type: :boolean)
       config.add(:redis_pool_size, type: :integer)
       config.add(:redis_url, type: :string)
       # Day of the month on which the previous month's report becomes available

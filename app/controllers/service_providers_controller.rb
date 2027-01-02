@@ -53,6 +53,7 @@ class ServiceProvidersController < AuthenticatedController
       flash.now[:error] = initial + helpers.wrap_in_p_tag(rest)
     end
 
+    @recent_errors = RecentErrors.for(service_provider)
     @service_provider_versions = policy_scope(@service_provider.versions).reverse_order
     @show_status_indicator = IdentityConfig.store.prod_like_env &&
                              service_provider.prod_config? &&

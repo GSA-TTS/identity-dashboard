@@ -10,6 +10,9 @@
   <%= render partial: 'prod_config_call_to_action' %>
 <% end %>
 
+<% if @recent_errors %>
+  <%= render partial: 'recent_errors', locals: { recent_errors: @recent_errors } %>
+<% end %>
 
 <% if !prod_like_env? %>
   <h2 class="margin-bottom-0">
