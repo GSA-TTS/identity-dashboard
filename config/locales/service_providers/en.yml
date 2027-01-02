@@ -3,10 +3,59 @@ en:
   locale_name: English
   call_to_action:
     make_update: Need to make an update?
+    production_list_intro: These configurations are for production. A new configuration, or a change to one, isn't live until Login.gov deploys it. Open a configuration to request a deploy.
     review_changes: All changes to integrations between Login.gov and your application must be reviewed before being deployed.
     read_process: Read production configuration process
     submit_request: Submit a request
     two_weeks: Please allow two weeks for integration launch or change requests.
+  live_settings:
+    not_live:
+      heading: Not live yet
+      body: This app isn't in production, so people can't sign in to it there. Request a deploy below. If you already have, wait for Login.gov to confirm it.
+    waiting:
+      heading: Changes waiting to be deployed
+      body: Some settings saved here are different from the ones that are live. They won't take effect until Login.gov deploys them. Request a deploy below. If you already have, wait for Login.gov to confirm it.
+    live:
+      heading: Live
+      body: The settings saved here are live, so there is nothing to deploy. This doesn't include the logo, which we can't compare.
+    unknown:
+      heading: We couldn't check what is live
+      body: Reload this page in a few minutes to try again. Don't assume that a change saved here is live.
+    last_saved: "Last saved here: %{date}"
+    live_changed: "Live settings last changed: %{date}"
+    blank: None
+    help_text_differs: The help text saved here is different from the live help text.
+    certificate:
+      live: "This certificate is live. You can use its key."
+      not_live: "This certificate isn't live yet. Keep using your current key until this message changes."
+      unknown: "We couldn't check whether this certificate is live. Don't start using its key until you know that it is."
+    table:
+      caption: Settings that are different from what is live
+      setting: Setting
+      live: Live now
+      saved: Saved here
+    settings:
+      acs_url: Assertion Consumer Service URL
+      active: Accessible
+      agency_id: Agency
+      allow_prompt_login: Allow prompt=login
+      assertion_consumer_logout_service_url: Assertion Consumer Logout Service URL
+      attribute_bundle: Attribute bundle
+      block_encryption: SAML Assertion Encryption
+      certs: Public certificates
+      default_aal: Default Authentication Assurance Level (AAL)
+      email_nameid_format_allowed: Email NameID format allowed
+      failure_to_proof_url: Failure to Proof URL
+      friendly_name: Friendly name
+      help_text: Help text
+      ial: Level of Service
+      pkce: PKCE
+      post_idv_follow_up_url: Post IdV Follow-up URL
+      push_notification_url: Push Notification URL
+      redirect_uris: Redirect URIs
+      return_to_sp_url: Return to App URL
+      signed_response_message_requested: Signed Response Message Requested
+      sp_initiated_login_url: SP Initiated Login URL
   moved_to_prod_html: This configuration has been moved to the <a href="https://portal.login.gov">production Partner Portal</a> and can no longer be edited here.
   service_provider_form:
     wizard_steps:
